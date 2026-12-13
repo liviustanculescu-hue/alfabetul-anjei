@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -46,3 +49,10 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: warn
+      - name: Pune APK-ul de probă într-o versiune (Release), ușor de descărcat pe tabletă
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: proba-${{ github.run_number }}
+          name: Versiune de probă ${{ github.run_number }}
+          prerelease: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
