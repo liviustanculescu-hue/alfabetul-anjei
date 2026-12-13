@@ -1,0 +1,48 @@
+name: Construiește aplicația Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: python3 tools/make-www.py
+      - run: npx cap sync android
+      - name: Cheia de semnare
+        env:
+          KEYSTORE_B64: ${{ secrets.ANJA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/anja.jks"
+            echo "ANJA_KEYSTORE=$RUNNER_TEMP/anja.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Construiește APK de probă și pachetul pentru Google Play
+        working-directory: android
+        env:
+          ANJA_KEYSTORE_PASSWORD: ${{ secrets.ANJA_KEYSTORE_PASSWORD }}
+          ANJA_KEY_ALIAS: ${{ secrets.ANJA_KEY_ALIAS }}
+          ANJA_KEY_PASSWORD: ${{ secrets.ANJA_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          if [ -n "$ANJA_KEYSTORE" ]; then ./gradlew bundleRelease; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alfabetul-anjei
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
