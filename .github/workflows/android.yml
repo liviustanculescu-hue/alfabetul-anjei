@@ -17,7 +17,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # Android SDK este deja instalat pe ubuntu-latest (ANDROID_HOME)
       - run: npm ci
       - run: python3 tools/make-www.py
       - run: npx cap sync android
