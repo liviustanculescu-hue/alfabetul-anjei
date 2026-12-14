@@ -74,8 +74,16 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
 <style>
 .spic{flex-basis:100%;font-size:clamp(100px,26vw,170px);line-height:1.1}
 .drow{display:flex;gap:12px;justify-content:center;align-items:center}
-.mic.small{width:84px;height:84px;font-size:40px;margin:0}
-.scene{position:relative;height:min(74vh,980px);min-height:380px;width:100%;margin:12px auto 0;border-radius:24px;overflow:hidden;touch-action:none;--sky:#6cc4ff;--grass:#6fd04e;background:var(--sky)}
+.mic.small{width:88px;height:88px;font-size:42px;margin:0}
+#d-mic{position:absolute;right:14px;bottom:14px;z-index:500;box-shadow:0 6px 0 #0004,0 0 0 6px #fff8}
+.ctl.top{position:absolute;right:12px;top:12px;z-index:500;display:flex;gap:10px}
+.ctl.top .btn{min-width:56px;min-height:56px;font-size:26px;padding:0 10px}
+.dheard{position:absolute;left:12px;top:12px;right:150px;z-index:500;font-size:16px;font-weight:600;color:#1d2350;pointer-events:none}
+.dheard:not(:empty){background:#fffd;border-radius:14px;padding:6px 12px;width:fit-content;max-width:calc(100% - 160px)}
+#v-des .game{padding:12px}#v-des .ask{font-size:clamp(20px,4vw,28px);margin:0 0 4px}
+#d-pal{display:flex;overflow-x:auto;gap:10px;padding:4px 2px 10px;scroll-snap-type:x proximity}
+#d-pal .tile{flex:0 0 64px;height:64px;aspect-ratio:auto;scroll-snap-align:start}
+.scene{position:relative;height:min(60vh,760px);min-height:300px;width:100%;margin:12px auto 0;border-radius:24px;overflow:hidden;touch-action:none;--sky:#6cc4ff;--grass:#6fd04e;background:var(--sky)}
 .sky{position:absolute;inset:0 0 38% 0;background:linear-gradient(#ffffff00,#ffffff66) var(--sky)}
 .grass{position:absolute;inset:62% 0 0 0;background:linear-gradient(#ffffff40,#00000026) var(--grass);border-radius:50% 50% 0 0/14% 14% 0 0}
 .obj{position:absolute;transform:translate(-50%,-100%);cursor:grab;filter:drop-shadow(0 5px 0 #0002)}
@@ -146,13 +154,11 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
   <section id="v-des" hidden>
     <div class="game">
       <div class="ask" id="d-ask"></div>
-      <div class="drow">
-        <button class="mic small" id="d-mic" aria-label="Microfon">🎤</button>
-        <button class="btn" id="d-undo" aria-label="Înapoi">↩</button>
-        <button class="btn alt" id="d-clr" aria-label="Șterge tot">🗑</button>
+      <div class="scene" id="scene"><div class="sky"></div><div class="grass"></div>
+        <div class="ctl top"><button class="btn" id="d-undo" aria-label="Înapoi">↩</button><button class="btn alt" id="d-clr" aria-label="Șterge tot">🗑</button></div>
+        <div class="dheard" id="d-heard"></div>
+        <button class="mic small ctl" id="d-mic" aria-label="Microfon">🎤</button>
       </div>
-      <div class="heard" id="d-heard"></div>
-      <div class="scene" id="scene"><div class="sky"></div><div class="grass"></div></div>
       <div class="tools" id="d-tools" hidden></div>
       <div class="keys pal" id="d-pal"></div>
       <p class="hint" id="d-hint">Pentru părinți: încercați „desenează o fetiță lângă o casă și un copac în dreapta”, apoi „tricoul fetiței verde” sau „cerul roz” („malen ein Mädchen mit Mama”, „das Haus blau”). Înțeleg stânga, dreapta, sus, jos, mijloc, lângă, mare, mic și culorile. Atingeți un desen ca să-i schimbați culorile, trageți-l ca să-l mutați.</p>
@@ -276,7 +282,7 @@ const setLang=lg=>{S.lang=lg;T=LANGS[lg];L=T.L;
 
 // file
 const views=["lit","gas","pri","spu","cuv","des"];
-const show=v=>{view=v;views.forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-pressed",k===v)});if(v==="gas")gNew(false);if(v==="pri")pNew(false);if(v==="cuv")wNew(false)};
+const show=v=>{view=v;views.forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-pressed",k===v)});if(v==="gas")gNew(false);if(v==="pri")pNew(false);if(v==="cuv")wNew(false);if(v==="des")try{$("v-des").scrollIntoView({block:"start"})}catch(e){}};
 views.forEach(k=>$("t-"+k).onclick=()=>show(k));
 $("l-ro").onclick=()=>setLang("ro");$("l-de").onclick=()=>setLang("de");
 
@@ -502,7 +508,7 @@ $("d-pal").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;snap();obj
 $("d-undo").onclick=()=>{if(hist.length){const h=JSON.parse(hist.pop());objs=h.objs;SC=h.SC;sel=null;drawScene()}};
 $("d-clr").onclick=()=>{if(objs.length){snap();objs=[];sel=null;drawScene()}};
 let drag=null;
-scene.addEventListener("pointerdown",e=>{const d=e.target.closest(".obj");
+scene.addEventListener("pointerdown",e=>{if(e.target.closest("button,.ctl"))return;const d=e.target.closest(".obj");
  if(!d){const r=scene.getBoundingClientRect();sel=(e.clientY-r.top)/r.height<.62?"sky":"grass";selPart=sel;tools();scene.querySelectorAll(".obj.sel").forEach(x=>x.classList.remove("sel"));return}
  e.preventDefault();drag={d,i:+d.dataset.i,o:objs[+d.dataset.i],x:e.clientX,y:e.clientY,moved:false};d.setPointerCapture(e.pointerId)});
 scene.addEventListener("pointermove",e=>{if(!drag)return;
