@@ -326,11 +326,21 @@ const micClick=out=>()=>{
  D.start().catch(err=>{const c=err&&(err.code||err.message||err);if(String(c).includes("not_granted"))noMic();else $(out).textContent=NATIVE?(/match|no result|didn.t understand/i.test(String(c))?T.huh:T.fail+" ("+String(c).slice(0,80)+")"):T.fail});
 };
 $("s-mic").onclick=micClick("s-heard");$("d-mic").onclick=micClick("d-heard");
+// Pe Android ascultăm rezultatele parțiale și încheiem singuri după o scurtă pauză,
+// pentru că unele telefoane (de ex. Pixel) nu trimit niciodată rezultatul final.
 const nativeDictation=()=>{const SR=plug("SpeechRecognition");if(!SR)return null;const cb={};const st=x=>cb.st&&cb.st({state:x});
- return{start:async()=>{const p=await SR.requestPermissions();if(p.speechRecognition!=="granted")throw{code:"not_granted"};st("listening");
-   try{const r=await SR.start({language:T.code,maxResults:1,partialResults:false,popup:false});st("idle");const m=r&&r.matches&&r.matches[0];if(m&&cb.fin)cb.fin({text:m})}catch(e){st("idle");throw e}},
-  // stop() din plugin nu răspunde niciodată pe Android, deci nu-l așteptăm
-  stop:()=>{try{SR.stop().catch(()=>{})}catch(e){}st("idle");return Promise.resolve()},
+ let last="",active=false,timer=null,hard=null;
+ const outEl=()=>$(view==="des"?"d-heard":"s-heard");
+ const finish=()=>{if(!active)return;active=false;clearTimeout(timer);clearTimeout(hard);try{SR.stop().catch(()=>{})}catch(e){}st("idle");
+  if(last){if(cb.fin)cb.fin({text:last})}else outEl().textContent=T.huh};
+ try{
+  SR.addListener("partialResults",d=>{if(!active)return;const m=d&&d.matches&&d.matches[0];if(m){last=m;if(cb.p)cb.p({text:m});clearTimeout(timer);timer=setTimeout(finish,1200)}});
+  SR.addListener("listeningState",d=>{if(active&&d&&d.status==="stopped"){clearTimeout(timer);timer=setTimeout(finish,700)}});
+ }catch(e){}
+ return{start:async()=>{const p=await SR.requestPermissions();if(p.speechRecognition!=="granted")throw{code:"not_granted"};
+   last="";active=true;st("listening");clearTimeout(hard);hard=setTimeout(finish,10000);
+   try{await SR.start({language:T.code,maxResults:1,partialResults:true,popup:false})}catch(e){active=false;clearTimeout(hard);st("idle");throw e}},
+  stop:()=>{finish();return Promise.resolve()},
   onState:f=>{cb.st=f},onPartial:f=>{cb.p=f},onFinal:f=>{cb.fin=f}}};
 (async()=>{let d=null;try{d=NATIVE?nativeDictation():window.claude?.use?await window.claude.use("dictation"):null}catch(e){}
  if(!d){noMic();return}
