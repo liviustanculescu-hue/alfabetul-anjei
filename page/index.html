@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alfabetul Anjei</title>
-<meta name="claude:search" content="A colourful Romanian and German alphabet app for young children, made for tablets and phones. Tap a big letter to hear it spoken with a word and a picture, then play games: hear a letter and find it, pick the first letter of a picture, say a letter or a word into the microphone to see it written, with a picture for known words, build short words from letter tiles, or describe a little scene out loud and watch it drawn with pictures on a sky and meadow. A switch flips between the two languages. Bright tiles, large touch targets, stars and cheerful praise, like a talking picture alphabet book.">
+<meta name="claude:search" content="A colourful Romanian and German alphabet app for young children, made for tablets and phones. Tap a big letter to hear it spoken with a word and a picture, then play games: hear a letter and find it, pick the first letter of a picture, say a letter or a word into the microphone to see it written, with a picture for known words, build short words from letter tiles, or describe a little scene out loud and watch it drawn as colourful figures, houses, trees and animals on a sky and meadow, then recolour any part by voice or by tapping. A switch flips between the two languages. Bright tiles, large touch targets, stars and cheerful praise, like a talking picture alphabet book.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -75,12 +75,20 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
 .spic{flex-basis:100%;font-size:clamp(100px,26vw,170px);line-height:1.1}
 .drow{display:flex;gap:12px;justify-content:center;align-items:center}
 .mic.small{width:84px;height:84px;font-size:40px;margin:0}
-.scene{position:relative;aspect-ratio:4/3;max-height:62vh;width:100%;margin:12px auto 0;border-radius:24px;overflow:hidden;touch-action:none;background:#8fd3ff}
-.sky{position:absolute;inset:0 0 40% 0;background:linear-gradient(#6cc4ff,#c9ecff)}
-.grass{position:absolute;inset:60% 0 0 0;background:linear-gradient(#7ed957,#4caf3a)}
-.obj{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:grab;filter:drop-shadow(0 4px 0 #0002)}
-.pal{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
-.pal .tile{font-size:30px}
+.scene{position:relative;height:min(74vh,980px);min-height:380px;width:100%;margin:12px auto 0;border-radius:24px;overflow:hidden;touch-action:none;--sky:#6cc4ff;--grass:#6fd04e;background:var(--sky)}
+.sky{position:absolute;inset:0 0 38% 0;background:linear-gradient(#ffffff00,#ffffff66) var(--sky)}
+.grass{position:absolute;inset:62% 0 0 0;background:linear-gradient(#ffffff40,#00000026) var(--grass);border-radius:50% 50% 0 0/14% 14% 0 0}
+.obj{position:absolute;transform:translate(-50%,-100%);cursor:grab;filter:drop-shadow(0 5px 0 #0002)}
+.obj svg{width:100%;height:100%;display:block;overflow:visible}
+.obj.sel{outline:4px dashed var(--pink);outline-offset:4px;border-radius:12px}
+.pal{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.pal .tile{padding:8px}.pal .mini{width:100%;height:100%}
+.tools{margin-top:10px;display:grid;gap:8px}
+.chips,.sw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--bg);font-size:17px}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.chip.del{background:#e63946;color:#fff}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid #0003}
 .lang{display:flex;gap:6px;background:var(--panel);border-radius:999px;padding:5px}
 .lang button{min-width:56px;min-height:44px;border-radius:999px;font-size:18px;padding:0 12px}
 .lang button[aria-pressed=true]{background:var(--pink);color:#fff}
@@ -145,8 +153,9 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
       </div>
       <div class="heard" id="d-heard"></div>
       <div class="scene" id="scene"><div class="sky"></div><div class="grass"></div></div>
+      <div class="tools" id="d-tools" hidden></div>
       <div class="keys pal" id="d-pal"></div>
-      <p class="hint" id="d-hint">Pentru părinți: încercați „desenează un copac în dreapta, lângă o casă” sau „malen ein Kind mit Mama”. Înțeleg stânga, dreapta, sus, jos, mijloc, lângă, mare, mic (links, rechts, oben, unten, Mitte, neben, groß, klein). Desenele se pot muta cu degetul.</p>
+      <p class="hint" id="d-hint">Pentru părinți: încercați „desenează o fetiță lângă o casă și un copac în dreapta”, apoi „tricoul fetiței verde” sau „cerul roz” („malen ein Mädchen mit Mama”, „das Haus blau”). Înțeleg stânga, dreapta, sus, jos, mijloc, lângă, mare, mic și culorile. Atingeți un desen ca să-i schimbați culorile, trageți-l ca să-l mutați.</p>
     </div>
   </section>
   <section id="v-cuv" hidden>
@@ -365,42 +374,143 @@ $("w-keys").onclick=e=>{const b=e.target.closest(".tile");if(!b||wLock||b.classL
  else{shake(b);say(rnd(T.again))}};
 
 // desenez cu vorbe
-const SKY="☀️🌙⭐☁️🌈🌧️✈️🚀🐦🦋🎈❄️".match(/\p{Extended_Pictographic}\uFE0F?/gu);
-const POS={stanga:"L",stânga:"L",links:"L",dreapta:"R",rechts:"R",sus:"U",cer:"U",oben:"U",himmel:"U",jos:"D",unten:"D",mijloc:"C",mitte:"C",centru:"C",mare:"B",groß:"B",gross:"B",riesig:"B",mic:"S",mică:"S",mica:"S",klein:"S",kleine:"S",lângă:"N",langa:"N",neben:"N",lâng:"N"};
-let objs=[],hist=[];const scene=$("scene");
-const drawScene=()=>{scene.querySelectorAll(".obj").forEach(o=>o.remove());objs.forEach((o,i)=>{const d=document.createElement("div");d.className="obj";d.textContent=o.e;d.dataset.i=i;d.style.left=o.x+"%";d.style.top=o.y+"%";d.style.fontSize=`calc(${o.s} * clamp(40px,9vw,84px))`;scene.appendChild(d)})};
-const isSky=e=>SKY.includes(e);
-const free=(x,y)=>{let n=0;while(n<8&&objs.some(o=>Math.abs(o.x-x)<9&&Math.abs(o.y-y)<12)){x=x+(n%2?-1:1)*(10+n*4);x=Math.min(88,Math.max(8,x));n++}return x};
-const place=(e,p,near)=>{const o={e,s:1,x:20+Math.random()*60,y:isSky(e)?12+Math.random()*12:62+Math.random()*16};
- if(p.has("L"))o.x=10+Math.random()*12;if(p.has("R"))o.x=78+Math.random()*12;if(p.has("C"))o.x=45;
- if(p.has("U"))o.y=10+Math.random()*10;if(p.has("D"))o.y=78;
- if(p.has("B"))o.s=1.6;if(p.has("S"))o.s=.65;
- if(near){o.x=near.x+(near.x>70?-13:13);o.y=Math.max(near.y,isSky(e)?near.y:55)}
+// Fiecare desen: w,h (viewBox), r = înălțimea ca parte din scenă, culori implicite pe părți, partea principală și desenul SVG.
+const P=(c,k)=>c[k];
+const person=(o)=>c=>{const H=o.h;return `
+${o.longHair?`<path d="M24 46 C18 90 20 112 30 118 H70 C80 112 82 90 76 46 Z" fill="${c.hair}"/>`:""}
+${o.pig?`<circle cx="23" cy="56" r="10" fill="${c.hair}"/><circle cx="77" cy="56" r="10" fill="${c.hair}"/>`:""}
+<rect x="44" y="70" width="12" height="12" fill="${c.skin}"/>
+${o.dress?`<path d="M36 80 H64 L80 ${H-62} H20 Z" fill="${c.dress}"/>`:`<rect x="33" y="78" width="34" height="${o.torso}" rx="11" fill="${c.shirt}"/>`}
+${o.skirt?`<path d="M33 ${78+o.torso-10} H67 L79 ${78+o.torso+28} H21 Z" fill="${c.skirt}"/>`:""}
+${o.pants?`<rect x="35" y="${78+o.torso-8}" width="13" height="${H-14-(78+o.torso-8)}" rx="4" fill="${c.pants}"/><rect x="52" y="${78+o.torso-8}" width="13" height="${H-14-(78+o.torso-8)}" rx="4" fill="${c.pants}"/>`:
+`<rect x="38" y="${H-60}" width="9" height="48" fill="${c.skin}"/><rect x="53" y="${H-60}" width="9" height="48" fill="${c.skin}"/>`}
+<ellipse cx="40" cy="${H-8}" rx="11" ry="6" fill="${c.shoes}"/><ellipse cx="60" cy="${H-8}" rx="11" ry="6" fill="${c.shoes}"/>
+<path d="M36 84 L22 ${84+o.torso*.8}" stroke="${o.dress?c.dress:c.shirt}" stroke-width="10" stroke-linecap="round"/><path d="M64 84 L78 ${84+o.torso*.8}" stroke="${o.dress?c.dress:c.shirt}" stroke-width="10" stroke-linecap="round"/>
+<circle cx="21" cy="${88+o.torso*.8}" r="6" fill="${c.skin}"/><circle cx="79" cy="${88+o.torso*.8}" r="6" fill="${c.skin}"/>
+<circle cx="50" cy="48" r="24" fill="${c.skin}"/>
+${o.beard?`<path d="M30 54 Q50 84 70 54 Q62 66 50 66 Q38 66 30 54Z" fill="${c.hair}"/>`:""}
+<path d="M25 50 C22 16 78 16 75 50 C70 34 58 30 50 36 C42 30 30 34 25 50Z" fill="${c.hair}"/>
+<circle cx="41" cy="49" r="3.2" fill="#222"/><circle cx="59" cy="49" r="3.2" fill="#222"/>
+<circle cx="35" cy="58" r="4" fill="#ff8fa3" opacity=".6"/><circle cx="65" cy="58" r="4" fill="#ff8fa3" opacity=".6"/>
+<path d="M43 59 Q50 66 57 59" stroke="#7a2e2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>`};
+const SP={
+ girl:{w:100,h:190,r:.30,c:{hair:"#7a4a22",skin:"#f6c9a0",shirt:"#ff4f8b",skirt:"#2b59c3",shoes:"#e63946"},m:"shirt",d:person({h:190,torso:40,skirt:1,pig:1})},
+ boy:{w:100,h:190,r:.30,c:{hair:"#3b2a1a",skin:"#f1c09a",shirt:"#2fa84f",pants:"#2b59c3",shoes:"#333"},m:"shirt",d:person({h:190,torso:42,pants:1})},
+ woman:{w:100,h:240,r:.42,c:{hair:"#5a3418",skin:"#f6c9a0",dress:"#8e44ec",shoes:"#2a2a2a"},m:"dress",d:person({h:240,torso:60,dress:1,longHair:1})},
+ grandma:{w:100,h:230,r:.40,c:{hair:"#c9c9c9",skin:"#f3c6a5",dress:"#17a589",shoes:"#5a3418"},m:"dress",d:person({h:230,torso:58,dress:1,longHair:1})},
+ man:{w:100,h:250,r:.44,c:{hair:"#3b2a1a",skin:"#e9b48f",shirt:"#0096c7",pants:"#34495e",shoes:"#222"},m:"shirt",d:person({h:250,torso:70,pants:1})},
+ grandpa:{w:100,h:240,r:.42,c:{hair:"#d0d0d0",skin:"#e9b48f",shirt:"#ff8a00",pants:"#5d4037",shoes:"#222"},m:"shirt",d:person({h:240,torso:66,pants:1,beard:1})},
+ baby:{w:90,h:110,r:.16,c:{skin:"#f6d0b0",body:"#ffd23f",hair:"#c08a4a"},m:"body",d:c=>`<ellipse cx="45" cy="82" rx="30" ry="26" fill="${c.body}"/><circle cx="20" cy="76" r="8" fill="${c.skin}"/><circle cx="70" cy="76" r="8" fill="${c.skin}"/><circle cx="45" cy="40" r="26" fill="${c.skin}"/><path d="M40 16 Q46 6 52 16" stroke="${c.hair}" stroke-width="4" fill="none"/><circle cx="37" cy="40" r="3" fill="#222"/><circle cx="53" cy="40" r="3" fill="#222"/><circle cx="45" cy="52" r="4" fill="#ff8fa3"/>`},
+ house:{w:200,h:200,r:.46,c:{wall:"#ffb36b",roof:"#e63946",door:"#8b5a2b",window:"#bfe8ff"},m:"wall",d:c=>`<rect x="136" y="34" width="20" height="44" fill="#7a3b2e"/><rect x="28" y="92" width="144" height="106" fill="${c.wall}"/><rect x="28" y="92" width="144" height="12" fill="#0002"/><path d="M14 98 L100 22 L186 98 Z" fill="${c.roof}"/><path d="M14 98 L100 22 L104 26 L26 98Z" fill="#fff3"/><rect x="84" y="132" width="34" height="66" rx="5" fill="${c.door}"/><circle cx="111" cy="166" r="3.5" fill="#ffd23f"/><g fill="${c.window}" stroke="#fff" stroke-width="4"><rect x="42" y="114" width="30" height="30" rx="3"/><rect x="130" y="114" width="30" height="30" rx="3"/></g><path d="M57 114 V144 M42 129 H72 M145 114 V144 M130 129 H160" stroke="#fff" stroke-width="3"/>`},
+ tree:{w:160,h:230,r:.52,c:{crown:"#2fa84f",trunk:"#8b5a2b"},m:"crown",d:c=>`<path d="M68 228 L72 120 H88 L92 228 Z" fill="${c.trunk}"/><path d="M80 150 L104 124" stroke="${c.trunk}" stroke-width="8" stroke-linecap="round"/><g fill="${c.crown}"><circle cx="80" cy="78" r="52"/><circle cx="40" cy="108" r="36"/><circle cx="120" cy="108" r="36"/><circle cx="80" cy="40" r="36"/></g><g fill="#fff" opacity=".18"><circle cx="62" cy="52" r="18"/><circle cx="30" cy="98" r="12"/></g><g fill="#e63946"><circle cx="60" cy="96" r="6"/><circle cx="104" cy="70" r="6"/><circle cx="96" cy="118" r="6"/></g>`},
+ flower:{w:70,h:120,r:.16,c:{petals:"#ff7eb6",center:"#ffd23f"},m:"petals",d:c=>`<path d="M35 118 V44" stroke="#2fa84f" stroke-width="5"/><ellipse cx="22" cy="88" rx="12" ry="6" fill="#2fa84f" transform="rotate(-30 22 88)"/><ellipse cx="48" cy="76" rx="12" ry="6" fill="#2fa84f" transform="rotate(30 48 76)"/><g fill="${c.petals}"><circle cx="35" cy="18" r="12"/><circle cx="53" cy="32" r="12"/><circle cx="46" cy="52" r="12"/><circle cx="24" cy="52" r="12"/><circle cx="17" cy="32" r="12"/></g><circle cx="35" cy="36" r="10" fill="${c.center}"/>`},
+ sun:{w:130,h:130,r:.20,sky:1,c:{sun:"#ffcc00"},m:"sun",d:c=>`<g stroke="${c.sun}" stroke-width="8" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M65 8 V22" transform="rotate(${a} 65 65)"/>`).join("")}</g><circle cx="65" cy="65" r="34" fill="${c.sun}"/><circle cx="54" cy="60" r="3.5" fill="#7a4a00"/><circle cx="76" cy="60" r="3.5" fill="#7a4a00"/><path d="M53 74 Q65 84 77 74" stroke="#7a4a00" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+ moon:{w:100,h:100,r:.16,sky:1,c:{moon:"#fff3b0"},m:"moon",d:c=>`<path d="M62 8 A42 42 0 1 0 92 70 A34 34 0 1 1 62 8Z" fill="${c.moon}"/>`},
+ star:{w:100,h:100,r:.12,sky:1,c:{star:"#ffd23f"},m:"star",d:c=>`<path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="${c.star}" stroke="#e8a800" stroke-width="3" stroke-linejoin="round"/>`},
+ cloud:{w:170,h:90,r:.15,sky:1,c:{cloud:"#ffffff"},m:"cloud",d:c=>`<g fill="${c.cloud}"><circle cx="50" cy="56" r="30"/><circle cx="88" cy="40" r="36"/><circle cx="126" cy="56" r="28"/><rect x="40" y="56" width="100" height="30" rx="15"/></g>`},
+ rainbow:{w:280,h:140,r:.30,sky:1,c:{},m:"",d:()=>["#e63946","#ff8a00","#ffd23f","#2fa84f","#2b6fd6","#8e44ec"].map((k,i)=>`<path d="M${14+i*12} 140 A${126-i*12} ${126-i*12} 0 0 1 ${266-i*12} 140" stroke="${k}" stroke-width="12" fill="none"/>`).join("")},
+ bird:{w:90,h:60,r:.09,sky:1,c:{body:"#2b6fd6"},m:"body",d:c=>`<ellipse cx="42" cy="34" rx="28" ry="18" fill="${c.body}"/><circle cx="66" cy="24" r="13" fill="${c.body}"/><path d="M78 22 L90 27 L78 31Z" fill="#ff8a00"/><circle cx="69" cy="21" r="2.6" fill="#222"/><path d="M30 30 Q40 6 54 28Z" fill="#fff" opacity=".35"/><path d="M14 30 L2 24 L6 36Z" fill="${c.body}"/>`},
+ butterfly:{w:90,h:76,r:.09,sky:1,c:{wings:"#ff8a00"},m:"wings",d:c=>`<g fill="${c.wings}"><ellipse cx="26" cy="26" rx="22" ry="20"/><ellipse cx="64" cy="26" rx="22" ry="20"/><ellipse cx="30" cy="56" rx="15" ry="14"/><ellipse cx="60" cy="56" rx="15" ry="14"/></g><g fill="#fff" opacity=".5"><circle cx="24" cy="24" r="6"/><circle cx="66" cy="24" r="6"/></g><rect x="41" y="12" width="8" height="58" rx="4" fill="#333"/><path d="M45 14 L36 2 M45 14 L54 2" stroke="#333" stroke-width="2.5"/>`},
+ balloon:{w:70,h:140,r:.20,sky:1,c:{balloon:"#e63946"},m:"balloon",d:c=>`<path d="M35 86 Q28 110 38 138" stroke="#555" stroke-width="2" fill="none"/><ellipse cx="35" cy="44" rx="30" ry="38" fill="${c.balloon}"/><path d="M31 82 H39 L35 90Z" fill="${c.balloon}"/><ellipse cx="24" cy="30" rx="7" ry="11" fill="#fff" opacity=".4"/>`},
+ dog:{w:130,h:100,r:.16,c:{fur:"#c68642"},m:"fur",d:c=>`<path d="M18 40 Q4 30 8 18" stroke="${c.fur}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="56" cy="56" rx="42" ry="24" fill="${c.fur}"/><g fill="${c.fur}"><rect x="24" y="66" width="12" height="32" rx="5"/><rect x="44" y="66" width="12" height="32" rx="5"/><rect x="70" y="66" width="12" height="32" rx="5"/><rect x="88" y="66" width="12" height="32" rx="5"/></g><circle cx="100" cy="34" r="24" fill="${c.fur}"/><ellipse cx="88" cy="26" rx="9" ry="17" fill="#6b3e1f"/><ellipse cx="118" cy="40" rx="10" ry="8" fill="${c.fur}"/><circle cx="125" cy="37" r="4.5" fill="#222"/><circle cx="104" cy="28" r="3.5" fill="#222"/><path d="M112 50 Q118 56 124 50" stroke="#222" stroke-width="2.5" fill="none"/>`},
+ cat:{w:120,h:110,r:.15,c:{fur:"#9aa0a6"},m:"fur",d:c=>`<path d="M20 90 Q2 70 14 44" stroke="${c.fur}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="80" rx="34" ry="24" fill="${c.fur}"/><circle cx="86" cy="46" r="24" fill="${c.fur}"/><path d="M66 36 L70 12 L84 26Z M88 26 L102 12 L106 36Z" fill="${c.fur}"/><circle cx="78" cy="44" r="3.5" fill="#222"/><circle cx="94" cy="44" r="3.5" fill="#222"/><path d="M86 52 l-4 4 h8z" fill="#ff8fa3"/><path d="M70 56 H54 M70 60 L56 64 M102 56 H118 M102 60 L116 64" stroke="#555" stroke-width="1.5"/><g fill="${c.fur}"><rect x="34" y="90" width="12" height="18" rx="5"/><rect x="60" y="90" width="12" height="18" rx="5"/></g>`},
+ car:{w:190,h:100,r:.20,c:{body:"#e63946"},m:"body",d:c=>`<path d="M10 78 V54 Q10 46 20 44 L50 40 L72 14 H130 L156 40 L176 44 Q186 48 186 58 V78 Z" fill="${c.body}"/><path d="M78 20 H104 V42 H60Z M110 20 H126 L148 42 H110Z" fill="#bfe8ff"/><rect x="10" y="60" width="176" height="6" fill="#0002"/><circle cx="50" cy="80" r="18" fill="#2a2a2a"/><circle cx="50" cy="80" r="7" fill="#ccc"/><circle cx="146" cy="80" r="18" fill="#2a2a2a"/><circle cx="146" cy="80" r="7" fill="#ccc"/><rect x="176" y="50" width="10" height="8" rx="2" fill="#ffd23f"/>`}
+};
+const EK={"🏠":"house","🌳":"tree","🎄":"tree","🌲":"tree","🌸":"flower","👧":"girl","🧒":"boy","👦":"boy","👩":"woman","👵":"grandma","👨":"man","👴":"grandpa","👶":"baby","🐶":"dog","🐕":"dog","🐱":"cat","☀️":"sun","☁️":"cloud","🌈":"rainbow","🚗":"car","🦋":"butterfly","⭐":"star","🐦":"bird","🌙":"moon","🎈":"balloon"};
+const COLORS={"#e63946":"roșu roșie rosu rosie roșii rosii rot rote roten rotes","#2b6fd6":"albastru albastră albastra albaștri albastri blau blaue blauen blaues","#2fa84f":"verde verzi grün grüne grünen grünes gruen","#ffd23f":"galben galbenă galbena galbeni gelb gelbe gelben gelbes","#ff8a00":"portocaliu portocalie portocalii orange orangen","#ff7eb6":"roz rosa pink","#8e44ec":"mov violet violetă lila violett","#ffffff":"alb albă alba albi weiß weiss weiße weisse weißen","#2a2a2a":"negru neagră neagra negri schwarz schwarze schwarzen","#8b5a2b":"maro braun braune braunen","#9aa0a6":"gri grau graue grauen","#e8b923":"auriu aurie gold golden goldene","#1b2a5e":"bleumarin dunkelblau"};
+const COL2={};Object.entries(COLORS).forEach(([h,w])=>w.split(" ").forEach(x=>COL2[x]=h));
+const PARTW={shirt:"tricou tricoul tricoului bluză bluza bluzița bluzita cămașă camasa cămașa t-shirt tshirt shirt hemd pulli pullover",skirt:"fustă fusta fustița fustita rock röckchen",dress:"rochie rochia rochița rochita kleid",hair:"păr par părul parul haare haar",pants:"pantaloni pantalonii blugi hose",shoes:"pantofi pantofii papuci încălțăminte schuhe",roof:"acoperiș acoperis acoperișul acoperisul dach",door:"ușă usa ușa uşa tür tuer",window:"fereastră fereastra ferestre ferestrele geam geamuri fenster",wall:"perete pereți peretii zid wand wände mauer",crown:"frunze frunzele coroană coroana blätter krone",trunk:"trunchi trunchiul tulpină stamm",petals:"petale petalele blüte blüten blütenblätter",center:"mijlocul",fur:"blană blana fell",wings:"aripi aripile flügel",body:"corp corpul caroseria karosserie"};
+const PW={};Object.entries(PARTW).forEach(([k,w])=>w.split(" ").forEach(x=>PW[x]=k));
+const SCENEW={cer:"sky",cerul:"sky",himmel:"sky",iarbă:"grass",iarba:"grass",pajiște:"grass",pajistea:"grass",pajiștea:"grass",gras:"grass",wiese:"grass",rasen:"grass"};
+const PLABEL={ro:{shirt:"tricou",skirt:"fustă",dress:"rochie",hair:"păr",pants:"pantaloni",shoes:"pantofi",skin:"piele",roof:"acoperiș",door:"ușă",window:"ferestre",wall:"pereți",crown:"frunze",trunk:"trunchi",petals:"petale",center:"mijloc",fur:"blană",wings:"aripi",body:"culoare",sun:"culoare",moon:"culoare",star:"culoare",cloud:"culoare",balloon:"culoare",sky:"cer",grass:"iarbă"},
+ de:{shirt:"T-Shirt",skirt:"Rock",dress:"Kleid",hair:"Haare",pants:"Hose",shoes:"Schuhe",skin:"Haut",roof:"Dach",door:"Tür",window:"Fenster",wall:"Wand",crown:"Blätter",trunk:"Stamm",petals:"Blüte",center:"Mitte",fur:"Fell",wings:"Flügel",body:"Farbe",sun:"Farbe",moon:"Farbe",star:"Farbe",cloud:"Farbe",balloon:"Farbe",sky:"Himmel",grass:"Wiese"}};
+const DRAWV=/^(desenea|deseneaz|desenez|desenăm|desenam|deseneaza|pune|adaug|mal|zeichne|zeichnen)/;
+const POS={stanga:"L",stânga:"L",links:"L",dreapta:"R",rechts:"R",sus:"U",oben:"U",jos:"D",unten:"D",mijloc:"C",mitte:"C",centru:"C",mare:"B",groß:"B",gross:"B",große:"B",großen:"B",riesig:"B",mic:"S",mică:"S",mica:"S",mici:"S",klein:"S",kleine:"S",kleinen:"S",lângă:"N",langa:"N",lângă:"N",neben:"N"};
+const SPLIT=new Set(["și","si","şi","iar","und","dann","apoi"]);
+let objs=[],hist=[],sel=null,SC={sky:"#6cc4ff",grass:"#6fd04e"};const scene=$("scene");
+const snap=()=>hist.push(JSON.stringify({objs,SC}));
+const svgOf=(k,c,cls="")=>{const s=SP[k];return `<svg class="${cls}" viewBox="0 0 ${s.w} ${s.h}" xmlns="http://www.w3.org/2000/svg">${s.d(c)}</svg>`};
+const drawScene=()=>{scene.style.setProperty("--sky",SC.sky);scene.style.setProperty("--grass",SC.grass);
+ scene.querySelectorAll(".obj").forEach(o=>o.remove());
+ objs.map((o,i)=>[o,i]).sort((a,b)=>a[0].y-b[0].y).forEach(([o,i])=>{const s=SP[o.k],d=document.createElement("div");d.className="obj"+(sel===i?" sel":"");d.dataset.i=i;
+  d.style.left=o.x+"%";d.style.top=o.y+"%";d.style.height=(s.r*o.s*100)+"%";d.style.aspectRatio=s.w+"/"+s.h;d.innerHTML=svgOf(o.k,o.c);scene.appendChild(d)});
+ tools()};
+const tools=()=>{const t=$("d-tools"),lb=PLABEL[S.lang];let tgt=null;
+ if(typeof sel==="number"&&objs[sel]){const o=objs[sel];tgt=Object.keys(o.c).filter(p=>p!=="skin")}else if(sel==="sky"||sel==="grass")tgt=[sel];
+ if(!tgt||!tgt.length){t.hidden=true;return}
+ const main=typeof sel==="number"?SP[objs[sel].k].m:sel;if(!tgt.includes(selPart))selPart=tgt.includes(main)?main:tgt[0];
+ t.hidden=false;
+ t.innerHTML=`<div class="chips">${tgt.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${p===selPart}">${lb[p]||p}</button>`).join("")}${typeof sel==="number"?`<button class="chip del" id="d-del" aria-label="Șterge">✕</button>`:""}</div><div class="sw">${Object.keys(COLORS).map(h=>`<button class="swatch" data-h="${h}" style="background:${h}" aria-label="${h}"></button>`).join("")}</div>`};
+let selPart=null;
+$("d-tools").onclick=e=>{const ch=e.target.closest(".chip"),sw=e.target.closest(".swatch");
+ if(ch&&ch.id==="d-del"){snap();objs.splice(sel,1);sel=null;drawScene();return}
+ if(ch){selPart=ch.dataset.p;tools();return}
+ if(sw){snap();if(typeof sel==="number")objs[sel].c[selPart]=sw.dataset.h;else SC[sel]=sw.dataset.h;drawScene()}};
+const isSky=k=>!!SP[k].sky;
+const free=(x,y)=>{let n=0;while(n<8&&objs.some(o=>Math.abs(o.x-x)<10&&Math.abs(o.y-y)<8)){x=x+(n%2?-1:1)*(11+n*4);x=Math.min(90,Math.max(10,x));n++}return x};
+const place=(k,p,near)=>{const o={k,s:1,c:{...SP[k].c},x:15+Math.random()*70,y:isSky(k)?30+Math.random()*12:80+Math.random()*12};
+ if(p.has("L"))o.x=10+Math.random()*10;if(p.has("R"))o.x=80+Math.random()*10;if(p.has("C"))o.x=50;
+ if(p.has("U"))o.y=isSky(k)?28:72;if(p.has("D"))o.y=96;
+ if(p.has("B"))o.s=1.5;if(p.has("S"))o.s=.65;
+ if(near){o.x=near.x+(near.x>68?-16:16);if(!isSky(k)&&!isSky(near.k))o.y=near.y+2}
  o.x=free(o.x,o.y);return o};
+const stem=w=>{const out=[w];for(const s of ["ului","elor","ilor","ei","ii","lui","ul","le","a","i","es","en","s","n","e"])if(w.length>s.length+2&&w.endsWith(s)){const b=w.slice(0,-s.length);out.push(b,b+"ă",b+"a")}return out};
+const kindOf=w=>{for(const x of stem(w)){const e=PIC[x];if(e&&EK[e])return EK[e]}return null};
+const colorOf=w=>{for(const x of stem(w))if(COL2[x])return COL2[x];return null};
+const partOf=w=>{for(const x of stem(w))if(PW[x])return PW[x];return null};
+const sceneOf=w=>SCENEW[w]||null;
+const nameOf=k=>{const e=Object.keys(EK).find(x=>EK[x]===k);return (Object.entries(PIC).find(([w,v])=>v===e&&/^[a-zăâîșțäöüß]+$/.test(w))||[k])[0]};
+const recolor=(seg)=>{let col=null,part=null,kind=null,sc=null;
+ seg.forEach(w=>{col=colorOf(w)||col;part=partOf(w)||part;kind=kindOf(w)||kind;sc=sceneOf(w)||sc});
+ if(!col)return false;
+ if(sc&&!kind&&!part){SC[sc]=col;return true}
+ let idx=-1;
+ for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(kind&&o.k!==kind)continue;if(!kind&&part&&!(part in o.c))continue;idx=i;break}
+ if(idx<0&&typeof sel==="number")idx=sel;
+ if(idx<0)return false;
+ const o=objs[idx];const p=part&&part in o.c?part:SP[o.k].m;if(!p)return false;o.c[p]=col;sel=idx;selPart=p;return true};
 const drawSay=text=>{
  const t=String(text).toLowerCase().replace(/[.,!?;:"„“”']/g," ").replace(/\s+/g," ").trim();
  $("d-heard").textContent=t?T.heard+t:"";if(!t)return;
- const items=[];let pend=new Set(),nearNext=false;
- t.split(" ").forEach(w=>{const ps=POS[w];
+ const ws=t.split(" "),drawing=ws.some(w=>DRAWV.test(w));
+ const segs=[[]];ws.forEach(w=>SPLIT.has(w)?segs.push([]):segs[segs.length-1].push(w));
+ snap();
+ if(!drawing&&ws.some(w=>colorOf(w))){const ok=segs.map(recolor).some(Boolean);
+  if(ok){drawScene();boom(scene);star(1);say(rnd(T.praise));return}
+  hist.pop();say(T.huh);$("d-heard").textContent=T.huh;return}
+ const items=[];let pend=new Set(),nearNext=false,pendPart=null,pendCol=null;
+ ws.forEach(w=>{const ps=POS[w];
   if(ps==="N"){nearNext=true;return}
-  if(ps){const last=items[items.length-1];if(last&&!last.done&&!["B","S"].includes(ps)&&!last.p.size)last.p.add(ps);else if(last&&!last.done&&["B","S"].includes(ps)&&!pend.size)last.p.add(ps);else pend.add(ps);return}
-  const e=findPic(w)||(w.length>3?findPic(w.replace(/(e|en|n|s)$/,"")):null);
-  if(e){const it={e,p:pend,anchorFor:nearNext?items[items.length-1]:null};pend=new Set();nearNext=false;items.push(it)}
+  if(ps){const last=items[items.length-1];if(last&&!last.p.size&&!pend.size)last.p.add(ps);else pend.add(ps);return}
+  const pt=partOf(w);if(pt){pendPart=pt;return}
+  const cl=colorOf(w);if(cl){const last=items[items.length-1];if(last&&!pendPart&&!last.colored){last.col=cl;last.colored=1}else if(last&&pendPart){(last.parts=last.parts||{})[pendPart]=cl;pendPart=null}else pendCol=cl;return}
+  const k=kindOf(w);
+  if(k){const it={k,w,p:pend,anchorFor:nearNext?items[items.length-1]:null};if(pendCol){it.col=pendCol;it.colored=1;pendCol=null}pend=new Set();nearNext=false;items.push(it)}
  });
- if(!items.length){say(T.huh);$("d-heard").textContent=T.huh;return}
- hist.push(JSON.stringify(objs));
+ if(!items.length){hist.pop();say(T.huh);$("d-heard").textContent=T.huh;return}
  const made=new Map();
- items.forEach(it=>{if(it.anchorFor){let a=objs.find(o=>o.e===it.e);if(!a){a=place(it.e,it.p);objs.push(a)}made.set(it,a);const prev=made.get(it.anchorFor);if(prev){const m=place(prev.e,it.anchorFor.p,a);prev.x=m.x;prev.y=m.y}}else{const prev=items[items.indexOf(it)-1];const o=place(it.e,it.p,prev&&!it.p.size&&made.get(prev)&&items.length>1?made.get(prev):null);objs.push(o);made.set(it,o)}});
- drawScene();boom(scene);star(1);
- say(T.drew+items.map(i=>(Object.entries(PIC).find(([w,e])=>e===i.e&&t.includes(w))||["",""])[0]).filter(Boolean).join(T.and)+"!")};
-$("d-pal").innerHTML="🏠🌳🌸🧒👩👨👶🐶🐱☀️☁️🌈🚗🦋⭐🐦".match(/\p{Extended_Pictographic}\uFE0F?/gu).map((e,i)=>`<button class="tile" data-e="${e}" style="background:${col(i)}" aria-label="${e}">${e}</button>`).join("");
-$("d-pal").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;hist.push(JSON.stringify(objs));objs.push(place(b.dataset.e,new Set()));drawScene()};
-$("d-undo").onclick=()=>{if(hist.length){objs=JSON.parse(hist.pop());drawScene()}};
-$("d-clr").onclick=()=>{if(objs.length){hist.push(JSON.stringify(objs));objs=[];drawScene()}};
+ items.forEach((it,ix)=>{let o;
+  if(it.anchorFor){o=objs.find(x=>x.k===it.k);if(!o){o=place(it.k,it.p);objs.push(o)}const prev=made.get(it.anchorFor);if(prev){const m=place(prev.k,it.anchorFor.p,o);prev.x=m.x;prev.y=m.y}}
+  else{const prev=items[ix-1];o=place(it.k,it.p,prev&&!it.p.size&&made.get(prev)?made.get(prev):null);objs.push(o)}
+  if(it.col&&SP[it.k].m)o.c[SP[it.k].m]=it.col;
+  if(it.parts)Object.entries(it.parts).forEach(([p,c])=>{if(p in o.c)o.c[p]=c});
+  made.set(it,o)});
+ sel=null;drawScene();boom(scene);star(1);
+ say(T.drew+items.map(i=>i.w).join(T.and)+"!")};
+$("d-pal").innerHTML=Object.keys(SP).filter(k=>!["grandma","grandpa"].includes(k)).map((k,i)=>`<button class="tile" data-k="${k}" style="background:${col(i)}" aria-label="${k}">${svgOf(k,SP[k].c,"mini")}</button>`).join("");
+$("d-pal").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;snap();objs.push(place(b.dataset.k,new Set()));sel=objs.length-1;selPart=null;drawScene()};
+$("d-undo").onclick=()=>{if(hist.length){const h=JSON.parse(hist.pop());objs=h.objs;SC=h.SC;sel=null;drawScene()}};
+$("d-clr").onclick=()=>{if(objs.length){snap();objs=[];sel=null;drawScene()}};
 let drag=null;
-scene.addEventListener("pointerdown",e=>{const d=e.target.closest(".obj");if(!d)return;e.preventDefault();hist.push(JSON.stringify(objs));drag={d,o:objs[+d.dataset.i]};d.setPointerCapture(e.pointerId)});
-scene.addEventListener("pointermove",e=>{if(!drag)return;const r=scene.getBoundingClientRect();drag.o.x=Math.min(96,Math.max(4,(e.clientX-r.left)/r.width*100));drag.o.y=Math.min(94,Math.max(4,(e.clientY-r.top)/r.height*100));drag.d.style.left=drag.o.x+"%";drag.d.style.top=drag.o.y+"%"});
-const endDrag=()=>{drag=null};scene.addEventListener("pointerup",endDrag);scene.addEventListener("pointercancel",endDrag);
+scene.addEventListener("pointerdown",e=>{const d=e.target.closest(".obj");
+ if(!d){const r=scene.getBoundingClientRect();sel=(e.clientY-r.top)/r.height<.62?"sky":"grass";selPart=sel;tools();scene.querySelectorAll(".obj.sel").forEach(x=>x.classList.remove("sel"));return}
+ e.preventDefault();drag={d,i:+d.dataset.i,o:objs[+d.dataset.i],x:e.clientX,y:e.clientY,moved:false};d.setPointerCapture(e.pointerId)});
+scene.addEventListener("pointermove",e=>{if(!drag)return;
+ if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.moved=true;snap()}
+ const r=scene.getBoundingClientRect();drag.o.x=Math.min(96,Math.max(4,(e.clientX-r.left)/r.width*100));drag.o.y=Math.min(99,Math.max(8,(e.clientY-r.top)/r.height*100+SP[drag.o.k].r*drag.o.s*50));drag.d.style.left=drag.o.x+"%";drag.d.style.top=drag.o.y+"%"});
+const endDrag=()=>{if(!drag)return;const g=drag;drag=null;if(!g.moved){sel=g.i;selPart=null}drawScene()};
+scene.addEventListener("pointerup",endDrag);scene.addEventListener("pointercancel",endDrag);
+drawScene();
 
 setLang(S.lang);star(0);
 window.claude?.hot?.snapshot?.(()=>S);
