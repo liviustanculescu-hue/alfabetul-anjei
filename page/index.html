@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alfabetul Anjei</title>
-<meta name="claude:search" content="A colourful Romanian and German alphabet app for young children, made for tablets and phones. Tap a big letter to hear it spoken with a word and a picture, then play games: hear a letter and find it, pick the first letter of a picture, say a letter or a word into the microphone to see it written, with a picture for known words, build short words from letter tiles, or describe a little scene out loud and watch it drawn as colourful figures, houses, trees and animals on a sky and meadow, then recolour any part by voice or by tapping. A switch flips between the two languages. Bright tiles, large touch targets, stars and cheerful praise, like a talking picture alphabet book.">
+<meta name="claude:search" content="A colourful Romanian and German alphabet app for young children, made for tablets and phones. Tap a big letter to hear it spoken with a word and a picture, then play games: hear a letter and find it, pick the first letter of a picture, say a letter or a word into the microphone to see it written, with a picture for known words, build short words from letter tiles, or describe a little scene out loud and watch it drawn as colourful figures, houses, trees and animals on a sky and meadow, then recolour any part by voice or by tapping. A German picture-dictation game reads sentences aloud for the child to draw, then shows the model picture and stars. A switch flips between the two languages. Bright tiles, large touch targets, stars and cheerful praise, like a talking picture alphabet book.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -97,6 +97,13 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
 .chip[aria-pressed=true]{background:var(--blue);color:#fff}
 .chip.del{background:#e63946;color:#fff}
 .swatch{width:44px;height:44px;border-radius:50%;border:3px solid #0003}
+.dk{background:var(--bg);border-radius:20px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
+.dk-h{font-size:18px}.dk-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.dk-row .btn{font-size:20px;min-height:56px}.dk-t{font-size:20px;line-height:1.35}.dk-t small{font-size:15px;opacity:.75}
+.dk-res{margin-top:14px;display:grid;gap:10px}.dk-score{font-size:38px;letter-spacing:4px}
+.dk-list{text-align:left;margin:0 auto;max-width:640px;padding-left:24px;font-size:17px}.dk-list li{margin:6px 0}.dk-list .ok{color:#17803d}.dk-list .no{color:#c0392b}
+.dark-fix{}.dk-list small{color:var(--soft)}
+.scene.model{height:min(44vh,520px);min-height:240px;pointer-events:none}
 .lang{display:flex;gap:6px;background:var(--panel);border-radius:999px;padding:5px}
 .lang button{min-width:56px;min-height:44px;border-radius:999px;font-size:18px;padding:0 12px}
 .lang button[aria-pressed=true]{background:var(--pink);color:#fff}
@@ -118,6 +125,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
   <button id="t-spu" aria-pressed="false"></button>
   <button id="t-cuv" aria-pressed="false"></button>
   <button id="t-des" aria-pressed="false"></button>
+  <button id="t-dik" aria-pressed="false"></button>
 </nav>
 <main>
   <p class="note" id="novoice"></p>
@@ -154,6 +162,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
   <section id="v-des" hidden>
     <div class="game">
       <div class="ask" id="d-ask"></div>
+      <div class="dk" id="dk" hidden></div>
       <div class="scene" id="scene"><div class="sky"></div><div class="grass"></div>
         <div class="ctl top"><button class="btn" id="d-undo" aria-label="Înapoi">↩</button><button class="btn alt" id="d-clr" aria-label="Șterge tot">🗑</button></div>
         <div class="dheard" id="d-heard"></div>
@@ -161,6 +170,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
       </div>
       <div class="tools" id="d-tools" hidden></div>
       <div class="keys pal" id="d-pal"></div>
+      <div class="dk-res" id="dk-res" hidden></div>
       <p class="hint" id="d-hint">Pentru părinți: încercați „desenează o fetiță lângă o casă și un copac în dreapta”, apoi „tricoul fetiței verde” sau „cerul roz” („malen ein Mädchen mit Mama”, „das Haus blau”). Înțeleg stânga, dreapta, sus, jos, mijloc, lângă, mare, mic și culorile. Atingeți un desen ca să-i schimbați culorile, trageți-l ca să-l mutați.</p>
     </div>
   </section>
@@ -192,7 +202,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
 // [literă, nume rostit, cuvânt, imagine]
 const LANGS={
 ro:{code:"ro-RO",title:"Alfabetul Anjei",
- tabs:["Literele","Găsește litera","Cu ce începe?","Spune o literă","Fac cuvinte","Desenez cu vorbe"],
+ tabs:["Literele","Găsește litera","Cu ce începe?","Spune o literă","Fac cuvinte","Desenez cu vorbe","Ascultă și desenează"],
  dAsk:"Spune-mi ce să desenez!", dTap:"Atinge o poză ca s-o pui în desen!", drew:"Am desenat ", and:" și ", huh:"Nu am înțeles. Mai spune o dată!",
  L:[["A","a","Albină","🐝"],["Ă","ă","Mănușă","🧤"],["Â","â","Pâine","🍞"],["B","be","Banană","🍌"],
  ["C","ce","Casă","🏠"],["D","de","Delfin","🐬"],["E","e","Elefant","🐘"],["F","ef","Fluture","🦋"],
@@ -213,7 +223,7 @@ ro:{code:"ro-RO",title:"Alfabetul Anjei",
  praise:["Bravo, Anja!","Super!","Foarte bine!","Ești grozavă!","Ura!","Minunat!"], again:["Mai încearcă!","Aproape! Încă o dată!"],
  novoice:"Pe acest dispozitiv nu am găsit o voce în limba română, așa că literele se pot auzi cu accent străin. Pe Android: Setări, Accesibilitate, Text în vorbire, apoi descărcați limba română în motorul Google."},
 de:{code:"de-DE",title:"Anjas ABC",
- tabs:["Buchstaben","Finde den Buchstaben","Womit fängt es an?","Sag einen Buchstaben","Wörter bauen","Malen mit Wörtern"],
+ tabs:["Buchstaben","Finde den Buchstaben","Womit fängt es an?","Sag einen Buchstaben","Wörter bauen","Malen mit Wörtern","Hör zu und male"],
  dAsk:"Sag mir, was ich malen soll!", dTap:"Tipp auf ein Bild, um es zu malen!", drew:"Ich habe gemalt: ", and:" und ", huh:"Das habe ich nicht verstanden. Sag es noch einmal!",
  L:[["A","a","Affe","🐒"],["B","be","Ball","⚽"],["C","ze","Clown","🤡"],["D","de","Dino","🦕"],
  ["E","e","Elefant","🐘"],["F","eff","Fisch","🐟"],["G","ge","Giraffe","🦒"],["H","ha","Haus","🏠"],
@@ -281,8 +291,8 @@ const setLang=lg=>{S.lang=lg;T=LANGS[lg];L=T.L;
  pick();show(view)};
 
 // file
-const views=["lit","gas","pri","spu","cuv","des"];
-const show=v=>{view=v;views.forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-pressed",k===v)});if(v==="gas")gNew(false);if(v==="pri")pNew(false);if(v==="cuv")wNew(false);if(v==="des")try{$("v-des").scrollIntoView({block:"start"})}catch(e){}};
+const views=["lit","gas","pri","spu","cuv","des","dik"];
+const show=v=>{view=v;views.forEach(k=>{if(k!=="dik")$("v-"+k).hidden=!(k===v||(k==="des"&&v==="dik"));$("t-"+k).setAttribute("aria-pressed",k===v)});if(v==="gas")gNew(false);if(v==="pri")pNew(false);if(v==="cuv")wNew(false);$("d-ask").hidden=v==="dik";if(typeof dkUI==="function")dkUI();if(v==="des"||v==="dik")try{$("v-des").scrollIntoView({block:"start"})}catch(e){}};
 views.forEach(k=>$("t-"+k).onclick=()=>show(k));
 $("l-ro").onclick=()=>setLang("ro");$("l-de").onclick=()=>setLang("de");
 
@@ -357,7 +367,7 @@ const nativeDictation=()=>{const SR=plug("SpeechRecognition");if(!SR)return null
    try{await SR.start({language:T.code,maxResults:1,partialResults:true,popup:false})}catch(e){active=false;clearTimeout(hard);st("idle");throw e}},
   stop:()=>{finish();return Promise.resolve()},
   onState:f=>{cb.st=f},onPartial:f=>{cb.p=f},onFinal:f=>{cb.fin=f}}};
-(async()=>{let d=null;try{d=NATIVE?nativeDictation():window.claude?.use?await window.claude.use("dictation"):null}catch(e){}
+(async()=>{await 0;let d=null;try{d=NATIVE?nativeDictation():window.claude?.use?await window.claude.use("dictation"):null}catch(e){}
  if(!d){noMic();return}
  D=d;
  D.onState(({state})=>{listening=state==="listening";$("s-mic").classList.toggle("on",listening);$("d-mic").classList.toggle("on",listening)});
@@ -517,6 +527,109 @@ scene.addEventListener("pointermove",e=>{if(!drag)return;
 const endDrag=()=>{if(!drag)return;const g=drag;drag=null;if(!g.moved){sel=g.i;selPart=null}drawScene()};
 scene.addEventListener("pointerup",endDrag);scene.addEventListener("pointercancel",endDrag);
 drawScene();
+
+// ascultă și desenează (Maldiktat, ca la proba de admitere): propoziții în germană, Anja desenează cu figurile, apoi vede modelul
+Object.assign(SP,{
+ table:{w:200,h:120,r:.24,c:{wood:"#c68642"},m:"wood",d:c=>`<rect x="6" y="18" width="188" height="16" rx="5" fill="${c.wood}"/><rect x="6" y="30" width="188" height="6" fill="#0002"/><rect x="20" y="34" width="12" height="84" rx="3" fill="${c.wood}"/><rect x="168" y="34" width="12" height="84" rx="3" fill="${c.wood}"/><rect x="46" y="34" width="8" height="70" rx="3" fill="${c.wood}" opacity=".75"/><rect x="146" y="34" width="8" height="70" rx="3" fill="${c.wood}" opacity=".75"/>`},
+ chair:{w:90,h:150,r:.22,c:{wood:"#8b5a2b"},m:"wood",d:c=>`<rect x="12" y="4" width="12" height="142" rx="4" fill="${c.wood}"/><rect x="12" y="10" width="54" height="12" rx="4" fill="${c.wood}"/><rect x="12" y="34" width="54" height="10" rx="4" fill="${c.wood}"/><rect x="8" y="76" width="76" height="14" rx="5" fill="${c.wood}"/><rect x="8" y="86" width="76" height="5" fill="#0002"/><rect x="70" y="88" width="11" height="58" rx="4" fill="${c.wood}"/>`},
+ basket:{w:110,h:84,r:.10,c:{basket:"#d9a066"},m:"basket",d:c=>`<path d="M18 40 Q55 -14 92 40" stroke="${c.basket}" stroke-width="7" fill="none"/><path d="M6 38 H104 L92 82 H18 Z" fill="${c.basket}"/><path d="M12 52 H98 M15 66 H95" stroke="#0003" stroke-width="3"/><path d="M34 38 L38 82 M55 38 V82 M76 38 L72 82" stroke="#0002" stroke-width="3"/>`},
+ ball:{w:60,h:60,r:.07,c:{ball:"#e63946"},m:"ball",d:c=>`<circle cx="30" cy="30" r="28" fill="${c.ball}"/><path d="M4 26 Q30 40 56 26" stroke="#fff" stroke-width="5" fill="none"/><circle cx="20" cy="18" r="6" fill="#fff" opacity=".45"/>`},
+ apple:{w:50,h:58,r:.06,c:{apple:"#e63946"},m:"apple",d:c=>`<path d="M25 14 C10 4 0 18 2 32 C4 50 16 58 25 54 C34 58 46 50 48 32 C50 18 40 4 25 14Z" fill="${c.apple}"/><path d="M25 14 Q24 6 28 2" stroke="#6b3e1f" stroke-width="3" fill="none"/><ellipse cx="34" cy="7" rx="8" ry="4" fill="#2fa84f" transform="rotate(-25 34 7)"/><ellipse cx="14" cy="24" rx="4" ry="7" fill="#fff" opacity=".4"/>`},
+ fir:{w:120,h:220,r:.46,c:{fir:"#1f7a3a",trunk:"#6b3e1f"},m:"fir",d:c=>`<rect x="52" y="180" width="16" height="40" fill="${c.trunk}"/><g fill="${c.fir}"><path d="M60 4 L96 70 H24Z"/><path d="M60 44 L106 126 H14Z"/><path d="M60 90 L116 186 H4Z"/></g><path d="M60 4 L24 70 H40Z M60 44 L14 126 H32Z M60 90 L4 186 H24Z" fill="#fff" opacity=".12"/>`},
+ snail:{w:100,h:64,r:.08,c:{shell:"#c68642",body:"#e8d5a0"},m:"shell",d:c=>`<path d="M4 60 H88 Q98 60 96 50 L84 46 H20 Z" fill="${c.body}"/><path d="M84 48 L90 24 M90 48 L98 26" stroke="${c.body}" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="24" r="3.5" fill="#333"/><circle cx="98" cy="26" r="3.5" fill="#333"/><circle cx="44" cy="32" r="28" fill="${c.shell}"/><path d="M44 32 m0 -6 a6 6 0 1 1 -6 6 a12 12 0 1 1 12 12 a18 18 0 1 1 -18 -18" stroke="#0004" stroke-width="3.5" fill="none"/>`},
+ path:{w:160,h:70,r:.12,c:{path:"#d9b38c"},m:"path",d:c=>`<path d="M64 0 H96 L156 70 H4 Z" fill="${c.path}"/><g fill="#0002"><ellipse cx="70" cy="22" rx="7" ry="3"/><ellipse cx="92" cy="40" rx="9" ry="4"/><ellipse cx="54" cy="56" rx="10" ry="4"/></g>`},
+ smoke:{w:80,h:100,r:.14,sky:1,c:{smoke:"#b0b6bc"},m:"smoke",d:c=>`<g fill="${c.smoke}"><circle cx="30" cy="84" r="12"/><circle cx="44" cy="62" r="16"/><circle cx="34" cy="36" r="18"/><circle cx="50" cy="16" r="14"/></g>`}
+});
+Object.assign(EK,{"⚽":"ball","🍎":"apple","🎄":"fir","🐌":"snail","🪑":"chair","🍽️":"table","🧺":"basket","🛤️":"path","💨":"smoke"});
+Object.assign(PIC,{masă:"🍽️",masa:"🍽️",mese:"🍽️",tisch:"🍽️",coș:"🧺",cos:"🧺",coșul:"🧺",cosul:"🧺",coșuleț:"🧺",korb:"🧺",drum:"🛤️",drumul:"🛤️",cărare:"🛤️",weg:"🛤️",pfad:"🛤️",fum:"💨",rauch:"💨",tanne:"🎄",tannen:"🎄",brad:"🎄",bradul:"🎄",melc:"🐌",melci:"🐌",melcul:"🐌",schnecke:"🐌",schnecken:"🐌",ball:"⚽",bälle:"⚽",balle:"⚽",mingi:"⚽",minge:"⚽",mere:"🍎",äpfel:"🍎",apfel:"🍎",stuhl:"🪑",scaunul:"🪑"});
+Object.assign(PLABEL.ro,{wood:"culoare",basket:"culoare",ball:"culoare",apple:"culoare",fir:"crengi",shell:"căsuță",path:"culoare",smoke:"culoare"});
+Object.assign(PLABEL.de,{wood:"Farbe",basket:"Farbe",ball:"Farbe",apple:"Farbe",fir:"Zweige",shell:"Haus",path:"Farbe",smoke:"Farbe"});
+const hOf=o=>SP[o.k].r*o.s*100;
+const ofK=(o,k)=>o.filter(x=>x.k===k);
+const mainC=x=>x.c[SP[x.k].m];
+const cnt=(o,k,col)=>ofK(o,k).filter(x=>!col||mainC(x)===col).length;
+const one=(o,k)=>ofK(o,k)[0];
+const any=(o,k,f)=>ofK(o,k).some(f);
+const near=(a,b,m)=>{const dx=a.x-b.x,dy=a.y-b.y,hb=hOf(b);
+ if(m==="left")return dx<-4&&Math.abs(dy)<22;
+ if(m==="right")return dx>4&&Math.abs(dy)<22;
+ if(m==="beside")return Math.abs(dx)>4&&Math.abs(dx)<45&&Math.abs(dy)<22;
+ if(m==="over")return a.y<b.y-hb*.5&&Math.abs(dx)<32;
+ if(m==="under")return a.y>=b.y-8&&a.y<=b.y+22&&Math.abs(dx)<20;
+ if(m==="on")return Math.abs(dx)<18&&a.y<b.y-3&&a.y>b.y-hb-6;
+ if(m==="in")return Math.abs(dx)<16&&Math.abs(dy)<hb+4;
+ return false};
+const rel=(o,a,b,m)=>ofK(o,a).some(x=>ofK(o,b).some(y=>near(x,y,m)));
+const allRel=(o,a,b,m)=>ofK(o,a).length>0&&ofK(o,a).every(x=>ofK(o,b).some(y=>near(x,y,m)));
+const inMid=(o,k)=>any(o,k,x=>x.x>30&&x.x<70);
+const RED="#e63946",BLUE="#2b6fd6",YEL="#ffd23f",GRN="#2fa84f",ORG="#ff8a00",BRN="#8b5a2b",BLK="#2a2a2a";
+const M=(k,x,y,c,s)=>({k,x,y,s:s||1,c:{...SP[k].c,...(c||{})}});
+const DIK=[
+ {t:{ro:"1. Obiect și culoare",de:"1. Ding und Farbe"},s:[
+  ["Male ein blaues Auto.","Desenează o mașină albastră.",o=>cnt(o,"car",BLUE)>=1],
+  ["Male eine rote Blume.","Desenează o floare roșie.",o=>cnt(o,"flower",RED)>=1],
+  ["Male einen gelben Ball.","Desenează o minge galbenă.",o=>cnt(o,"ball",YEL)>=1],
+  ["Male eine schwarze Katze.","Desenează o pisică neagră.",o=>cnt(o,"cat",BLK)>=1]],
+  m:[M("car",24,90,{body:BLUE}),M("flower",47,88,{petals:RED}),M("ball",62,92,{ball:YEL}),M("cat",80,90,{fur:BLK})]},
+ {t:{ro:"2. Numere",de:"2. Zahlen"},s:[
+  ["Male zwei Katzen.","Desenează două pisici.",o=>cnt(o,"cat")===2],
+  ["Male drei rote Äpfel.","Desenează trei mere roșii.",o=>cnt(o,"apple",RED)===3],
+  ["Male eine Sonne und zwei Wolken.","Desenează un soare și doi nori.",o=>cnt(o,"sun")===1&&cnt(o,"cloud")===2],
+  ["Male vier Blumen.","Desenează patru flori.",o=>cnt(o,"flower")===4]],
+  m:[M("cat",12,90),M("cat",28,92),M("apple",44,92,{apple:RED}),M("apple",50,92,{apple:RED}),M("apple",56,92,{apple:RED}),M("sun",80,34),M("cloud",22,30),M("cloud",50,26),M("flower",66,90),M("flower",74,92),M("flower",82,90),M("flower",90,92)]},
+ {t:{ro:"3. Unde este?",de:"3. Wo ist es?"},s:[
+  ["In der Mitte steht ein Haus.","În mijloc este o casă.",o=>inMid(o,"house")],
+  ["Links neben dem Haus steht ein Baum.","În stânga casei este un copac.",o=>rel(o,"tree","house","left")],
+  ["Über dem Haus scheint die Sonne.","Deasupra casei strălucește soarele.",o=>rel(o,"sun","house","over")],
+  ["Rechts neben dem Haus steht ein Mädchen. Sie hat einen roten Rock.","În dreapta casei stă o fetiță. Are o fustă roșie.",o=>rel(o,"girl","house","right")&&any(o,"girl",g=>g.c.skirt===RED)],
+  ["Unter dem Baum sitzt eine Katze.","Sub copac stă o pisică.",o=>rel(o,"cat","tree","under")]],
+  m:[M("house",50,86),M("tree",22,84),M("sun",52,30),M("girl",76,88,{skirt:RED}),M("cat",24,90)]},
+ {t:{ro:"4. Model de examen: masa",de:"4. Prüfungsmodell: der Tisch"},s:[
+  ["In der Mitte steht ein großer Tisch.","În mijloc este o masă mare.",o=>inMid(o,"table")],
+  ["Neben dem Tisch steht ein roter Stuhl.","Lângă masă este un scaun roșu.",o=>rel(o,"chair","table","beside")&&cnt(o,"chair",RED)>=1],
+  ["Unter dem Stuhl liegen drei blaue Bälle.","Sub scaun sunt trei mingi albastre.",o=>cnt(o,"ball",BLUE)===3&&allRel(o,"ball","chair","under")],
+  ["Auf dem Stuhl steht ein brauner Korb.","Pe scaun este un coș maro.",o=>rel(o,"basket","chair","on")&&cnt(o,"basket",BRN)>=1],
+  ["Im Korb sind vier gelbe Äpfel.","În coș sunt patru mere galbene.",o=>cnt(o,"apple",YEL)===4&&allRel(o,"apple","basket","in")]],
+  m:[M("table",46,88,{},1.2),M("chair",78,88,{wood:RED}),M("ball",73,90,{ball:BLUE}),M("ball",79,91,{ball:BLUE}),M("ball",85,90,{ball:BLUE}),M("basket",78,76,{basket:BRN}),M("apple",76.6,73,{apple:YEL}),M("apple",78,72,{apple:YEL}),M("apple",79.4,73,{apple:YEL}),M("apple",78,74,{apple:YEL})]},
+ {t:{ro:"5. Model de examen: casa",de:"5. Prüfungsmodell: das Haus"},s:[
+  ["In der Mitte steht ein Haus.","În mijloc este o casă.",o=>inMid(o,"house")],
+  ["Das Haus hat eine grüne Tür.","Casa are o ușă verde.",o=>any(o,"house",h=>h.c.door===GRN)],
+  ["Aus dem Schornstein kommt Rauch.","Din horn iese fum.",o=>rel(o,"smoke","house","over")],
+  ["Male einen Weg, der zum Haus führt.","Desenează un drum care duce la casă.",o=>rel(o,"path","house","under")],
+  ["Neben dem Haus sind eine Tanne und zwei orange Schnecken.","Lângă casă sunt un brad și doi melci portocalii.",o=>rel(o,"fir","house","beside")&&cnt(o,"snail",ORG)===2],
+  ["Auf der anderen Seite des Hauses steht ein Junge. Er hat eine braune Hose an.","De cealaltă parte a casei stă un băiat. Are pantaloni maro.",o=>{const h=one(o,"house"),f=one(o,"fir");return !!h&&any(o,"boy",b=>b.c.pants===BRN&&(!f||Math.sign(b.x-h.x)!==Math.sign(f.x-h.x)))}],
+  ["Über dem Haus ist ein Regenbogen.","Deasupra casei este un curcubeu.",o=>rel(o,"rainbow","house","over")]],
+  m:[M("rainbow",50,34),M("house",50,84,{door:GRN}),M("smoke",62,40),M("path",50,99),M("fir",20,84),M("snail",30,90,{shell:ORG}),M("snail",36,93,{shell:ORG}),M("boy",80,88,{pants:BRN})]}
+];
+const sayDe=t=>{const k=T;T=LANGS.de;try{say(t)}finally{T=k}};
+let DK=null;
+const dkUI=()=>{const p=$("dk");if(view!=="dik"){p.hidden=true;$("dk-res").hidden=true;return}p.hidden=false;const ro=S.lang==="ro";
+ if(!DK){p.innerHTML=`<div class="dk-h">${ro?"Alege un nivel. Aplicația îți spune în germană ce să desenezi.":"Wähle ein Level. Ich sage dir auf Deutsch, was du malen sollst."}</div><div class="chips">${DIK.map((l,i)=>`<button class="chip" data-l="${i}">${l.t[S.lang]}</button>`).join("")}</div>`;return}
+ const L0=DIK[DK.l],n=L0.s.length,cur=L0.s[DK.i];
+ p.innerHTML=`<div class="dk-h">${L0.t[S.lang]} · ${ro?"propoziția":"Satz"} ${DK.i+1} / ${n}</div>
+ <div class="dk-row"><button class="btn" id="dk-say" aria-label="Încă o dată">🔊</button>
+ ${DK.i<n-1?`<button class="btn alt" id="dk-next">${ro?"Următoarea":"Weiter"} ▶</button>`:`<button class="btn alt" id="dk-done">${ro?"Gata! Arată modelul":"Fertig! Zeig das Bild"}</button>`}
+ <button class="chip" id="dk-txt">${DK.txt?(ro?"Ascunde textul":"Text verstecken"):(ro?"Arată textul":"Text zeigen")}</button><button class="chip" id="dk-quit">✕</button></div>
+ ${DK.txt?`<div class="dk-t"><b>${cur[0]}</b><br><small>${cur[1]}</small></div>`:""}`};
+$("dk").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.l){snap();objs=[];sel=null;SC={sky:"#6cc4ff",grass:"#6fd04e"};drawScene();DK={l:+b.dataset.l,i:0,txt:false};$("dk-res").hidden=true;dkUI();sayDe(DIK[DK.l].s[0][0]);return}
+ if(b.id==="dk-say")sayDe(DIK[DK.l].s[DK.i][0]);
+ if(b.id==="dk-next"){DK.i++;dkUI();sayDe(DIK[DK.l].s[DK.i][0])}
+ if(b.id==="dk-txt"){DK.txt=!DK.txt;dkUI()}
+ if(b.id==="dk-quit"){DK=null;$("dk-res").hidden=true;dkUI()}
+ if(b.id==="dk-done")dkCheck()};
+const renderInto=(el,list)=>{el.querySelectorAll(".obj").forEach(x=>x.remove());list.slice().sort((a,b)=>a.y-b.y).forEach(o=>{const s=SP[o.k],d=document.createElement("div");d.className="obj";d.style.left=o.x+"%";d.style.top=o.y+"%";d.style.height=(s.r*o.s*100)+"%";d.style.aspectRatio=s.w+"/"+s.h;d.innerHTML=svgOf(o.k,o.c);el.appendChild(d)})};
+const dkCheck=()=>{const L0=DIK[DK.l],ro=S.lang==="ro",res=L0.s.map(x=>!!x[2](objs)),ok=res.filter(Boolean).length,r=$("dk-res");
+ r.hidden=false;
+ r.innerHTML=`<div class="dk-score">${"⭐".repeat(ok)}${"☆".repeat(L0.s.length-ok)}</div>
+ <ol class="dk-list">${L0.s.map((x,i)=>`<li class="${res[i]?"ok":"no"}">${res[i]?"✓":"✗"} ${x[0]}<br><small>${x[1]}</small></li>`).join("")}</ol>
+ <div class="dk-h">${ro?"Așa arată modelul:":"So sieht das Modell aus:"}</div><div class="scene model" id="dk-model"><div class="sky"></div><div class="grass"></div></div>
+ <div class="dk-row"><button class="btn alt" id="dk-again">${ro?"Încă o dată":"Noch einmal"}</button></div>`;
+ renderInto($("dk-model"),L0.m);
+ if(ok){star(ok);boom(scene)}
+ sayDe(ok===L0.s.length?"Super! Alles richtig!":ok?"Gut gemacht! Schau dir das Bild an.":"Versuchen wir es noch einmal!");
+ try{r.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}};
+$("dk-res").onclick=e=>{if(e.target.id==="dk-again"){const l=DK.l;DK=null;dkUI();$("dk").querySelector(`[data-l="${l}"]`).click()}};
 
 setLang(S.lang);star(0);
 window.claude?.hot?.snapshot?.(()=>S);
