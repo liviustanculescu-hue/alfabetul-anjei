@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alfabetul Anjei</title>
-<meta name="claude:search" content="A colourful Romanian and German alphabet app for young children, made for tablets and phones. Tap a big letter to hear it spoken with a word and a picture, then play games: hear a letter and find it, pick the first letter of a picture, say a letter or a word into the microphone to see it written, with a picture for known words, build short words from letter tiles, or describe a little scene out loud and watch it drawn as colourful figures, houses, trees and animals on a sky and meadow, then recolour any part by voice or by tapping. A German picture-dictation game reads sentences aloud for the child to draw, then shows the model picture and stars. A switch flips between the two languages. Bright tiles, large touch targets, stars and cheerful praise, like a talking picture alphabet book.">
+<meta name="claude:search" content="A colourful Romanian and German alphabet app for young children, made for tablets and phones. Tap a big letter to hear it spoken with a word and a picture, then play games: hear a letter and find it, pick the first letter of a picture, say a letter or a word into the microphone to see it written, with a picture for known words, build short words from letter tiles, or describe a little scene out loud and watch it drawn as colourful figures, houses, trees and animals on a sky and meadow, then recolour any part by voice or by tapping. A school-preparation section offers German exercises: a picture dictation to draw, describing a picture aloud, putting story pictures in order, answering questions about oneself, and where-is-it prepositions. A switch flips between the two languages. Bright tiles, large touch targets, stars and cheerful praise, like a talking picture alphabet book.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -104,6 +104,26 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
 .dk-list{text-align:left;margin:0 auto;max-width:640px;padding-left:24px;font-size:17px}.dk-list li{margin:6px 0}.dk-list .ok{color:#17803d}.dk-list .no{color:#c0392b}
 .dark-fix{}.dk-list small{color:var(--soft)}
 .scene.model{height:min(44vh,520px);min-height:240px;pointer-events:none}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.hcard{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:14px;text-align:left;background:var(--panel);border-radius:28px;padding:14px;box-shadow:0 7px 0 var(--c);min-height:120px}
+.hcard .hic{grid-row:1/3;width:96px;height:96px;border-radius:22px;background:var(--c);display:grid;place-items:center;padding:8px}.hcard .hic svg{height:100%;width:auto;max-width:100%}
+.hcard b{font-size:22px;line-height:1.1}.hcard small{font-size:15px;opacity:.75;font-weight:500}
+.sub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:20px}
+.back{background:var(--bg)}
+.ask.q{font-size:clamp(22px,4.6vw,32px);margin:10px 0}.ask.q small{font-size:15px;opacity:.7}
+.model-ans{font-size:20px;color:var(--blue);min-height:4px}
+.scene.room .grass{inset:72% 0 0 0;border-radius:0}.scene.room .sky{inset:0 0 28% 0}
+.obj.emo{line-height:1;aspect-ratio:auto;height:auto}
+.scards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:min(640px,100%,92vh);margin:0 auto}
+.scard{position:relative;background:var(--bg);border-radius:22px;padding:6px;display:grid;gap:4px;text-align:center;font-size:16px}
+.scard .scene{height:auto;aspect-ratio:4/3;min-height:0;margin:0;border-radius:18px}
+.scard .num{position:absolute;left:10px;top:10px;min-width:44px;height:44px;border-radius:50%;background:var(--pink);color:#fff;font-size:26px;display:grid;place-items:center;z-index:600}
+.scard .num:empty{display:none}.scard .cap small{opacity:.7}
+.scard.good{box-shadow:0 0 0 5px #2fa84f}.scard.bad{box-shadow:0 0 0 5px #e63946}.scard.now{box-shadow:0 0 0 6px var(--blue)}
+.ipic{height:min(30vh,240px);display:grid;place-items:center}.ipic svg{height:100%;width:auto}
+.wopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;max-width:760px;margin:10px auto}
+.wopt{font-size:22px;min-height:64px}
+#w-scene{height:min(46vh,520px)}
 .lang{display:flex;gap:6px;background:var(--panel);border-radius:999px;padding:5px}
 .lang button{min-width:56px;min-height:44px;border-radius:999px;font-size:18px;padding:0 12px}
 .lang button[aria-pressed=true]{background:var(--pink);color:#fff}
@@ -125,7 +145,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
   <button id="t-spu" aria-pressed="false"></button>
   <button id="t-cuv" aria-pressed="false"></button>
   <button id="t-des" aria-pressed="false"></button>
-  <button id="t-dik" aria-pressed="false"></button>
+  <button id="t-ex" aria-pressed="false"></button>
 </nav>
 <main>
   <p class="note" id="novoice"></p>
@@ -161,6 +181,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
   </section>
   <section id="v-des" hidden>
     <div class="game">
+      <button class="chip back" id="dk-back" hidden></button>
       <div class="ask" id="d-ask"></div>
       <div class="dk" id="dk" hidden></div>
       <div class="scene" id="scene"><div class="sky"></div><div class="grass"></div>
@@ -183,6 +204,50 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
       <div class="cheer" id="w-ok" aria-live="polite"></div>
     </div>
   </section>
+  <section id="v-ex" hidden>
+    <div class="hub" id="hub"></div>
+    <p class="hint">Pentru părinți: exercițiile sunt în germană, ca la proba de admitere în clasa pregătitoare la secția germană (dictare de desen și interviu). Textul în română apare mic, pentru dvs.</p>
+  </section>
+  <section id="v-bild" hidden>
+    <div class="game">
+      <div class="sub"><button class="chip back"></button><b id="b-title"></b></div>
+      <div class="chips" id="b-pick"></div>
+      <div class="scene model" id="b-scene"><div class="sky"></div><div class="grass"></div></div>
+      <div class="ask q" id="b-q"></div>
+      <div class="dk-row"><button class="btn" id="b-say" aria-label="Ascultă">🔊</button><button class="mic small" id="b-mic" aria-label="Microfon">🎤</button><button class="btn" id="b-hint" aria-label="Arată răspunsul">💡</button><button class="btn alt" id="b-next" aria-label="Următoarea">▶</button></div>
+      <div class="heard" id="b-heard"></div><div class="model-ans" id="b-model"></div>
+      <div class="cheer" id="b-ok" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="v-story" hidden>
+    <div class="game">
+      <div class="sub"><button class="chip back"></button><b id="st-title"></b></div>
+      <div class="chips" id="st-pick"></div>
+      <div class="ask q" id="st-ask"></div>
+      <div class="scards" id="st-cards"></div>
+      <div class="cheer" id="st-ok" aria-live="polite"></div>
+      <div class="dk-row"><button class="btn" id="st-read" aria-label="Ascultă povestea">🔊</button><button class="btn alt" id="st-again" aria-label="Din nou">🔀</button></div>
+    </div>
+  </section>
+  <section id="v-ich" hidden>
+    <div class="game">
+      <div class="sub"><button class="chip back"></button><b id="i-title"></b></div>
+      <div class="ipic" id="i-pic"></div>
+      <div class="ask q" id="i-q"></div>
+      <div class="dk-row"><button class="btn" id="i-say" aria-label="Ascultă">🔊</button><button class="mic small" id="i-mic" aria-label="Microfon">🎤</button><button class="btn" id="i-hint" aria-label="Arată răspunsul">💡</button><button class="btn alt" id="i-next" aria-label="Următoarea">▶</button></div>
+      <div class="heard" id="i-heard"></div><div class="model-ans" id="i-model"></div>
+      <div class="cheer" id="i-ok" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="v-wo" hidden>
+    <div class="game">
+      <div class="sub"><button class="chip back"></button><b>Wo ist…?</b></div>
+      <div class="scene model" id="w-scene"><div class="sky"></div><div class="grass"></div></div>
+      <div class="dk-row"><div class="ask q" id="w-q"></div><button class="btn" id="w-say" aria-label="Ascultă">🔊</button></div>
+      <div class="wopts" id="w-opts"></div>
+      <div class="cheer" id="w-ok" aria-live="polite"></div>
+    </div>
+  </section>
 </main>
 <div class="over" id="over">
   <div class="card" role="dialog" aria-modal="true" aria-label="Litera">
@@ -202,7 +267,7 @@ main{padding:6px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-ins
 // [literă, nume rostit, cuvânt, imagine]
 const LANGS={
 ro:{code:"ro-RO",title:"Alfabetul Anjei",
- tabs:["Literele","Găsește litera","Cu ce începe?","Spune o literă","Fac cuvinte","Desenez cu vorbe","Ascultă și desenează"],
+ tabs:["Literele","Găsește litera","Cu ce începe?","Spune o literă","Fac cuvinte","Desenez cu vorbe","Pregătire școală"],
  dAsk:"Spune-mi ce să desenez!", dTap:"Atinge o poză ca s-o pui în desen!", drew:"Am desenat ", and:" și ", huh:"Nu am înțeles. Mai spune o dată!",
  L:[["A","a","Albină","🐝"],["Ă","ă","Mănușă","🧤"],["Â","â","Pâine","🍞"],["B","be","Banană","🍌"],
  ["C","ce","Casă","🏠"],["D","de","Delfin","🐬"],["E","e","Elefant","🐘"],["F","ef","Fluture","🦋"],
@@ -223,7 +288,7 @@ ro:{code:"ro-RO",title:"Alfabetul Anjei",
  praise:["Bravo, Anja!","Super!","Foarte bine!","Ești grozavă!","Ura!","Minunat!"], again:["Mai încearcă!","Aproape! Încă o dată!"],
  novoice:"Pe acest dispozitiv nu am găsit o voce în limba română, așa că literele se pot auzi cu accent străin. Pe Android: Setări, Accesibilitate, Text în vorbire, apoi descărcați limba română în motorul Google."},
 de:{code:"de-DE",title:"Anjas ABC",
- tabs:["Buchstaben","Finde den Buchstaben","Womit fängt es an?","Sag einen Buchstaben","Wörter bauen","Malen mit Wörtern","Hör zu und male"],
+ tabs:["Buchstaben","Finde den Buchstaben","Womit fängt es an?","Sag einen Buchstaben","Wörter bauen","Malen mit Wörtern","Schulvorbereitung"],
  dAsk:"Sag mir, was ich malen soll!", dTap:"Tipp auf ein Bild, um es zu malen!", drew:"Ich habe gemalt: ", and:" und ", huh:"Das habe ich nicht verstanden. Sag es noch einmal!",
  L:[["A","a","Affe","🐒"],["B","be","Ball","⚽"],["C","ze","Clown","🤡"],["D","de","Dino","🦕"],
  ["E","e","Elefant","🐘"],["F","eff","Fisch","🐟"],["G","ge","Giraffe","🦒"],["H","ha","Haus","🏠"],
@@ -282,7 +347,7 @@ const setLang=lg=>{S.lang=lg;T=LANGS[lg];L=T.L;
  if(lg==="ro"){NAMES["dublu ve"]="W";NAMES["double you"]="W";NAMES["i grec"]="Y"}else{NAMES["es zett"]="ß";NAMES["scharfes s"]="ß"}
  document.documentElement.lang=lg;$("title").textContent=T.title;document.title=T.title;
  ["ro","de"].forEach(k=>$("l-"+k).setAttribute("aria-pressed",k===lg));
- views.forEach((k,i)=>$("t-"+k).textContent=T.tabs[i]);
+ ["lit","gas","pri","spu","cuv","des","ex"].forEach((k,i)=>$("t-"+k).textContent=T.tabs[i]);
  $("g-ask").textContent=T.gAsk;$("d-ask").textContent=micOff?T.dTap:T.dAsk;$("p-ask").textContent=T.pAsk;$("w-ask").textContent=T.wAsk;$("s-ask").textContent=micOff?T.sTap:T.sAsk;
  $("grid").innerHTML=L.map(x=>tile(x[0])).join("");
  $("s-keys").innerHTML=L.map(x=>tile(x[0])).join("");
@@ -291,9 +356,9 @@ const setLang=lg=>{S.lang=lg;T=LANGS[lg];L=T.L;
  pick();show(view)};
 
 // file
-const views=["lit","gas","pri","spu","cuv","des","dik"];
-const show=v=>{view=v;views.forEach(k=>{if(k!=="dik")$("v-"+k).hidden=!(k===v||(k==="des"&&v==="dik"));$("t-"+k).setAttribute("aria-pressed",k===v)});if(v==="gas")gNew(false);if(v==="pri")pNew(false);if(v==="cuv")wNew(false);$("d-ask").hidden=v==="dik";if(typeof dkUI==="function")dkUI();if(v==="des"||v==="dik")try{$("v-des").scrollIntoView({block:"start"})}catch(e){}};
-views.forEach(k=>$("t-"+k).onclick=()=>show(k));
+const views=["lit","gas","pri","spu","cuv","des","ex","dik","bild","story","ich","wo"];const SUBV=["dik","bild","story","ich","wo"];
+const show=v=>{view=v;const sec=v==="dik"?"des":v;views.forEach(k=>{if(k!=="dik")$("v-"+k).hidden=k!==sec;const t=$("t-"+k);if(t)t.setAttribute("aria-pressed",k===v||(k==="ex"&&SUBV.includes(v)))});if(v==="gas")gNew(false);if(v==="pri")pNew(false);if(v==="cuv")wNew(false);$("d-ask").hidden=v==="dik";$("dk-back").hidden=v!=="dik";if(typeof dkUI==="function")dkUI();if(typeof examUI==="function")examUI();if(v!=="lit")try{$("v-"+sec).scrollIntoView({block:"start"})}catch(e){}};
+views.forEach(k=>{const t=$("t-"+k);if(t)t.onclick=()=>show(k)});
 $("l-ro").onclick=()=>setLang("ro");$("l-de").onclick=()=>setLang("de");
 
 // litere
@@ -341,7 +406,7 @@ const heard=text=>{
  const pic=t.split(" ").map(findPic).find(Boolean);
  if(ls.length){spell(ls);if(pic){$("s-out").insertAdjacentHTML("afterbegin",`<div class="spic">${pic}</div>`);boom($("s-out"));star(1)}say(t)}
 };
-const noMic=()=>{micOff=true;$("s-mic").hidden=true;$("d-mic").hidden=true;$("d-ask").textContent=T.dTap;$("s-no").hidden=false;$("s-ask").textContent=T.sTap};
+const noMic=()=>{micOff=true;document.querySelectorAll(".mic").forEach(m=>m.hidden=true);$("d-ask").textContent=T.dTap;$("s-no").hidden=false;$("s-ask").textContent=T.sTap};
 $("s-keys").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;const x=LET(b.dataset.c);spell([x[0]]);$("s-heard").textContent="";say(T.like(x))};
 const micClick=out=>()=>{
  if(!D){$(out).textContent=T.wait;return}
@@ -350,12 +415,13 @@ const micClick=out=>()=>{
  $(out).textContent=T.listen;
  D.start().catch(err=>{const c=err&&(err.code||err.message||err);if(String(c).includes("not_granted"))noMic();else $(out).textContent=NATIVE?(/match|no result|didn.t understand/i.test(String(c))?T.huh:T.fail+" ("+String(c).slice(0,80)+")"):T.fail});
 };
-$("s-mic").onclick=micClick("s-heard");$("d-mic").onclick=micClick("d-heard");
+$("s-mic").onclick=micClick("s-heard");$("d-mic").onclick=micClick("d-heard");$("b-mic").onclick=micClick("b-heard");$("i-mic").onclick=micClick("i-heard");
+const OUTID=()=>({des:"d-heard",dik:"d-heard",bild:"b-heard",ich:"i-heard"})[view]||"s-heard";
 // Pe Android ascultăm rezultatele parțiale și încheiem singuri după o scurtă pauză,
 // pentru că unele telefoane (de ex. Pixel) nu trimit niciodată rezultatul final.
 const nativeDictation=()=>{const SR=plug("SpeechRecognition");if(!SR)return null;const cb={};const st=x=>cb.st&&cb.st({state:x});
  let last="",active=false,timer=null,hard=null;
- const outEl=()=>$(view==="des"?"d-heard":"s-heard");
+ const outEl=()=>$(OUTID());
  const finish=()=>{if(!active)return;active=false;clearTimeout(timer);clearTimeout(hard);try{SR.stop().catch(()=>{})}catch(e){}st("idle");
   if(last){if(cb.fin)cb.fin({text:last})}else outEl().textContent=T.huh};
  try{
@@ -364,15 +430,15 @@ const nativeDictation=()=>{const SR=plug("SpeechRecognition");if(!SR)return null
  }catch(e){}
  return{start:async()=>{const p=await SR.requestPermissions();if(p.speechRecognition!=="granted")throw{code:"not_granted"};
    last="";active=true;st("listening");clearTimeout(hard);hard=setTimeout(finish,10000);
-   try{await SR.start({language:T.code,maxResults:1,partialResults:true,popup:false})}catch(e){active=false;clearTimeout(hard);st("idle");throw e}},
+   try{await SR.start({language:DEV.has(view)?"de-DE":T.code,maxResults:1,partialResults:true,popup:false})}catch(e){active=false;clearTimeout(hard);st("idle");throw e}},
   stop:()=>{finish();return Promise.resolve()},
   onState:f=>{cb.st=f},onPartial:f=>{cb.p=f},onFinal:f=>{cb.fin=f}}};
 (async()=>{await 0;let d=null;try{d=NATIVE?nativeDictation():window.claude?.use?await window.claude.use("dictation"):null}catch(e){}
  if(!d){noMic();return}
  D=d;
- D.onState(({state})=>{listening=state==="listening";$("s-mic").classList.toggle("on",listening);$("d-mic").classList.toggle("on",listening)});
- D.onPartial(({text})=>{$(view==="des"?"d-heard":"s-heard").textContent=T.heard+String(text)});
- D.onFinal(({text})=>{D.stop().catch(()=>{}).finally(()=>view==="des"?drawSay(text):heard(text))});
+ D.onState(({state})=>{listening=state==="listening";document.querySelectorAll(".mic").forEach(m=>m.classList.toggle("on",listening))});
+ D.onPartial(({text})=>{$(OUTID()).textContent=T.heard+String(text)});
+ D.onFinal(({text})=>{D.stop().catch(()=>{}).finally(()=>(({des:drawSay,dik:drawSay,bild:bildSay,ich:ichSay})[view]||heard)(text))});
 })();
 
 // fac cuvinte
@@ -630,6 +696,152 @@ const dkCheck=()=>{const L0=DIK[DK.l],ro=S.lang==="ro",res=L0.s.map(x=>!!x[2](ob
  sayDe(ok===L0.s.length?"Super! Alles richtig!":ok?"Gut gemacht! Schau dir das Bild an.":"Versuchen wir es noch einmal!");
  try{r.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}};
 $("dk-res").onclick=e=>{if(e.target.id==="dk-again"){const l=DK.l;DK=null;dkUI();$("dk").querySelector(`[data-l="${l}"]`).click()}};
+
+// pregătire școală: meniu + Povestește imaginea + Povestea în ordine + Despre mine + Unde este?
+SP.tree.c.fruit="#e63946";
+{const d0=SP.tree.d;SP.tree.d=c=>d0(c).replace(/<g fill="#e63946">/,`<g fill="${c.fruit||"#e63946"}">`)}
+Object.assign(PLABEL.ro,{fruit:"fructe"});Object.assign(PLABEL.de,{fruit:"Früchte"});
+const ROOM={sky:"#ffe7c2",grass:"#c9935a"},WIN={sky:"#a9c6e0",grass:"#f4f8ff"};
+// scene mici: obiecte din desen (k) sau emoji (e)
+const E=(e,x,y,s)=>({e,x,y,s:s||1});
+const paint=(el,list,sc)=>{el.style.setProperty("--sky",(sc||{}).sky||"#6cc4ff");el.style.setProperty("--grass",(sc||{}).grass||"#6fd04e");el.classList.toggle("room",sc===ROOM);
+ el.querySelectorAll(".obj").forEach(x=>x.remove());
+ list.slice().sort((a,b)=>a.y-b.y).forEach(o=>{const d=document.createElement("div");d.className="obj";d.style.left=o.x+"%";d.style.top=o.y+"%";
+  if(o.e){d.classList.add("emo");d.style.fontSize=`calc(${o.s} * min(9vw,64px))`;d.textContent=o.e}
+  else{const s=SP[o.k];d.style.height=(s.r*o.s*100)+"%";d.style.aspectRatio=s.w+"/"+s.h;d.innerHTML=svgOf(o.k,o.c)}
+  el.appendChild(d)})};
+const sceneHTML=id=>`<div class="scene model" id="${id}"><div class="sky"></div><div class="grass"></div></div>`;
+const DEV=new Set(["dik","bild","ich"]);
+const has=(t,ws)=>ws.some(w=>t.includes(w));
+
+// meniul
+const HUB=[["dik","house",{ro:"Ascultă și desenează",de:"Hör zu und male"},{ro:"Dictare de desen, ca la examen",de:"Maldiktat wie in der Prüfung"}],
+ ["bild","girl",{ro:"Povestește imaginea",de:"Erzähl das Bild"},{ro:"Răspunde în germană la întrebări",de:"Antworte auf Fragen"}],
+ ["story","tree",{ro:"Povestea în ordine",de:"Die Geschichte in Ordnung"},{ro:"Pune imaginile în ordine",de:"Leg die Bilder in Ordnung"}],
+ ["ich","woman",{ro:"Despre mine",de:"Über mich"},{ro:"Ich heiße… Ich bin… Mir gefällt…",de:"Ich heiße… Ich bin… Mir gefällt…"}],
+ ["wo","ball",{ro:"Unde este?",de:"Wo ist der Ball?"},{ro:"auf, unter, neben, über",de:"auf, unter, neben, über"}]];
+const hubUI=()=>{$("hub").innerHTML=HUB.map(([v,k,t,s],i)=>`<button class="hcard" data-v="${v}" style="--c:${col(i)}"><span class="hic">${svgOf(k,SP[k].c)}</span><b>${t[S.lang]}</b><small>${s[S.lang]}</small></button>`).join("")};
+$("hub").onclick=e=>{const b=e.target.closest(".hcard");if(!b)return;show(b.dataset.v);if(b.dataset.v==="dik"&&!DK)dkUI()};
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("ex"));
+
+// Povestește imaginea
+const BILD=[
+ {t:{ro:"Familia",de:"Die Familie"},m:[M("tree",10,84),M("house",30,84),M("dog",45,92),M("woman",57,88),M("man",69,88),M("girl",82,90,{shirt:RED}),M("sun",84,28)],q:[
+  ["Wer ist auf dem Bild?","Cine este în imagine?",["mama","mutter","frau","papa","vater","mann","mädchen","kind","hund","familie"],"Auf dem Bild sind eine Mama, ein Papa, ein Mädchen und ein Hund."],
+  ["Welche Farbe hat das T-Shirt von dem Mädchen?","Ce culoare are tricoul fetiței?",["rot"],"Das T-Shirt ist rot."],
+  ["Was ist neben dem Haus?","Ce este lângă casă?",["hund","baum"],"Neben dem Haus ist ein Hund."],
+  ["Wie viele Menschen siehst du?","Câți oameni vezi?",["drei","3"],"Ich sehe drei Menschen."]]},
+ {t:{ro:"În cameră",de:"Im Zimmer"},sc:ROOM,m:[M("cat",12,94),M("table",40,92,{},1.1),M("basket",40,69),M("apple",38,64),M("apple",42,64),M("chair",64,92,{wood:BLUE}),M("ball",72,94,{ball:RED}),M("ball",80,94,{ball:YEL})],q:[
+  ["Was steht in der Mitte?","Ce este în mijloc?",["tisch"],"In der Mitte steht ein Tisch."],
+  ["Wie viele Bälle siehst du?","Câte mingi vezi?",["zwei","2"],"Ich sehe zwei Bälle."],
+  ["Welche Farbe hat der Stuhl?","Ce culoare are scaunul?",["blau"],"Der Stuhl ist blau."],
+  ["Was ist im Korb?","Ce este în coș?",["äpfel","apfel","aepfel"],"Im Korb sind zwei Äpfel."],
+  ["Welches Tier siehst du?","Ce animal vezi?",["katze"],"Ich sehe eine Katze."]]},
+ {t:{ro:"În grădină",de:"Im Garten"},m:[M("fir",12,84),M("flower",30,92,{petals:RED}),M("flower",38,90,{petals:YEL}),M("flower",46,92,{petals:"#8e44ec"}),M("snail",56,94),M("tree",78,84),M("bird",28,40),M("butterfly",60,48),M("cloud",46,26),M("sun",88,26)],q:[
+  ["Wie viele Blumen siehst du?","Câte flori vezi?",["drei","3"],"Ich sehe drei Blumen."],
+  ["Welche Tiere siehst du?","Ce animale vezi?",["vogel","schmetterling","schnecke"],"Ich sehe einen Vogel, einen Schmetterling und eine Schnecke."],
+  ["Wie ist das Wetter?","Cum e vremea?",["sonne","sonnig","warm","schön"],"Die Sonne scheint. Es ist warm."],
+  ["Welche Jahreszeit ist es?","Ce anotimp este?",["frühling","sommer"],"Es ist Frühling."]]},
+ {t:{ro:"Iarna",de:"Im Winter"},sc:WIN,m:[M("fir",14,84,{fir:"#2e6b4a"}),M("girl",34,90,{shirt:BLUE}),M("house",54,84,{roof:"#ffffff"}),M("boy",74,90,{shirt:RED}),M("fir",88,84,{fir:"#2e6b4a"}),M("cloud",28,26),M("cloud",70,30),E("❄️",46,30,.6),E("❄️",84,44,.5),E("⛄",22,94,1.4)],q:[
+  ["Welche Jahreszeit ist es?","Ce anotimp este?",["winter"],"Es ist Winter."],
+  ["Welche Farbe hat der Schnee?","Ce culoare are zăpada?",["weiß","weiss"],"Der Schnee ist weiß."],
+  ["Wie viele Kinder siehst du?","Câți copii vezi?",["zwei","2"],"Ich sehe zwei Kinder."],
+  ["Welche Farbe hat der Pulli von dem Jungen?","Ce culoare are puloverul băiatului?",["rot"],"Der Pulli ist rot."]]}];
+let BI={s:0,q:0};
+const bildUI=()=>{const b=BILD[BI.s],q=b.q[BI.q],ro=S.lang==="ro";
+ $("b-title").textContent=b.t[S.lang]+" · "+(BI.q+1)+"/"+b.q.length;paint($("b-scene"),b.m,b.sc);
+ $("b-q").innerHTML=`${q[0]}<br><small>${q[1]}</small>`;$("b-heard").textContent="";$("b-ok").textContent="";$("b-model").textContent="";
+ $("b-pick").innerHTML=BILD.map((x,i)=>`<button class="chip" data-s="${i}" aria-pressed="${i===BI.s}">${x.t[S.lang]}</button>`).join("")};
+const bildAsk=()=>sayDe(BILD[BI.s].q[BI.q][0]);
+$("b-pick").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;BI={s:+b.dataset.s,q:0};bildUI();bildAsk()};
+$("b-say").onclick=bildAsk;
+$("b-hint").onclick=()=>{const q=BILD[BI.s].q[BI.q];$("b-model").textContent=q[3];sayDe(q[3])};
+$("b-next").onclick=()=>{const b=BILD[BI.s];BI.q++;if(BI.q>=b.q.length){BI.s=(BI.s+1)%BILD.length;BI.q=0}bildUI();bildAsk()};
+const bildSay=text=>{const t=String(text).toLowerCase(),q=BILD[BI.s].q[BI.q],ro=S.lang==="ro";$("b-heard").textContent=T.heard+t;
+ if(has(t,q[2])){const full=t.split(/\s+/).length>=4;star(full?2:1);boom($("b-scene"));
+  $("b-ok").textContent=full?(ro?"Bravo! Propoziție întreagă! ⭐⭐":"Super, ein ganzer Satz! ⭐⭐"):(ro?"Corect! Acum spune o propoziție întreagă. ⭐":"Richtig! Sag es jetzt in einem ganzen Satz. ⭐");
+  sayDe(full?"Super, ein ganzer Satz!":"Richtig! "+q[3])}
+ else{$("b-ok").textContent=rnd(T.again);sayDe("Versuch es noch einmal!")}};
+
+// Povestea în ordine
+const RK={shirt:RED,skirt:RED};
+const STORY=[
+ {t:{ro:"Scufița Roșie",de:"Rotkäppchen"},c:[
+  {m:[M("house",20,86),M("woman",48,92),M("girl",70,95,RK),M("basket",84,82)],de:"Die Mama gibt Rotkäppchen einen Korb.",ro:"Mama îi dă Scufiței Roșii un coș."},
+  {m:[M("fir",14,90),M("girl",42,95,RK),E("🐺",68,94,1.6),M("fir",88,90)],de:"Im Wald trifft Rotkäppchen den Wolf.",ro:"În pădure, Scufița Roșie întâlnește lupul."},
+  {m:[E("🛏️",50,96,2.6),E("🐺",50,64,1.4),M("fir",12,90)],sc:ROOM,de:"Der Wolf liegt im Bett der Oma.",ro:"Lupul stă în patul bunicii."},
+  {m:[M("man",22,94,{shirt:GRN}),M("girl",50,96,RK),M("grandma",76,94),M("sun",86,28)],de:"Der Jäger rettet Rotkäppchen und die Oma.",ro:"Vânătorul le salvează pe Scufița Roșie și pe bunica."}]},
+ {t:{ro:"Mărul în patru anotimpuri",de:"Der Apfelbaum"},c:[
+  {m:[M("tree",50,92,{crown:"#ff9ec4",fruit:"none"}),M("flower",20,94),M("flower",80,94,{petals:YEL}),M("bird",76,36)],de:"Im Frühling blüht der Apfelbaum.",ro:"Primăvara, mărul înflorește."},
+  {m:[M("tree",50,92),M("sun",84,30)],de:"Im Sommer hat der Baum grüne Blätter und Äpfel.",ro:"Vara, pomul are frunze verzi și mere."},
+  {m:[M("tree",50,92,{crown:ORG,fruit:"none"}),M("apple",30,95),M("apple",70,95),M("basket",80,95,{basket:BRN}),M("cloud",30,30,{cloud:"#c9ced4"})],de:"Im Herbst fallen die Äpfel.",ro:"Toamna, merele cad."},
+  {m:[M("tree",50,92,{crown:"#ffffff",fruit:"none"}),E("⛄",20,96,1.5),E("❄️",80,40,.6),E("❄️",30,30,.5)],sc:WIN,de:"Im Winter liegt Schnee.",ro:"Iarna, e zăpadă."}]},
+ {t:{ro:"Mingea",de:"Der Ball"},c:[
+  {m:[M("boy",36,94),M("ball",56,94),M("tree",84,86)],de:"Der Junge spielt mit dem Ball.",ro:"Băiatul se joacă cu mingea."},
+  {m:[M("boy",20,94),M("ball",80,95),M("fir",88,88)],de:"Der Ball rollt weg.",ro:"Mingea se rostogolește departe."},
+  {m:[M("dog",50,94),M("ball",70,86),M("fir",88,88)],de:"Der Hund bringt den Ball zurück.",ro:"Câinele aduce mingea înapoi."},
+  {m:[M("boy",36,94),M("dog",62,95),M("ball",48,95),M("sun",84,28)],de:"Der Junge und der Hund sind froh.",ro:"Băiatul și câinele sunt bucuroși."}]}];
+let SO={s:0,ord:[],pick:[]};
+const storyUI=()=>{const st=STORY[SO.s],ro=S.lang==="ro";
+ $("st-title").textContent=st.t[S.lang];
+ $("st-pick").innerHTML=STORY.map((x,i)=>`<button class="chip" data-s="${i}" aria-pressed="${i===SO.s}">${x.t[S.lang]}</button>`).join("");
+ $("st-ask").textContent=ro?"Atinge imaginile în ordinea întâmplărilor: ce s-a întâmplat întâi?":"Tippe die Bilder der Reihe nach an: Was passiert zuerst?";
+ $("st-cards").innerHTML=SO.ord.map((ci,i)=>`<button class="scard" data-c="${ci}">${sceneHTML("st-c"+i)}<span class="num">${SO.pick.includes(ci)?SO.pick.indexOf(ci)+1:""}</span><span class="cap"></span></button>`).join("");
+ SO.ord.forEach((ci,i)=>paint($("st-c"+i),st.c[ci].m,st.c[ci].sc));$("st-ok").textContent=""};
+const storyNew=()=>{SO.ord=shuffle([0,1,2,3]);if(SO.ord.join()==="0,1,2,3")SO.ord.reverse();SO.pick=[];storyUI()};
+$("st-pick").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;SO.s=+b.dataset.s;storyNew()};
+const readStory=async()=>{const st=STORY[SO.s];for(let i=0;i<4;i++){const ci=i;setTimeout(()=>{sayDe(st.c[ci].de);document.querySelectorAll(".scard").forEach(x=>x.classList.toggle("now",+x.dataset.c===ci))},i*3800)}};
+$("st-cards").onclick=e=>{const b=e.target.closest(".scard");if(!b)return;const ci=+b.dataset.c,st=STORY[SO.s];
+ if(SO.pick.includes(ci)||SO.pick.length>=4)return;SO.pick.push(ci);b.querySelector(".num").textContent=SO.pick.length;sayDe(st.c[ci].de);
+ if(SO.pick.length===4){const good=SO.pick.every((c,i)=>c===i);
+  document.querySelectorAll(".scard").forEach(x=>{const c=+x.dataset.c;x.querySelector(".cap").innerHTML=`${st.c[c].de}<br><small>${st.c[c].ro}</small>`;x.classList.add(SO.pick.indexOf(c)===c?"good":"bad")});
+  if(good){star(3);boom($("st-cards"));$("st-ok").textContent=rnd(T.praise)+" ⭐⭐⭐";setTimeout(readStory,1500)}
+  else{$("st-ok").textContent=S.lang==="ro"?"Aproape! Ascultă povestea în ordinea corectă:":"Fast! Hör die Geschichte in der richtigen Reihenfolge:";
+   SO.ord=[0,1,2,3];SO.pick=[0,1,2,3];setTimeout(()=>{storyUI();document.querySelectorAll(".scard").forEach(x=>{const c=+x.dataset.c;x.querySelector(".cap").innerHTML=`${st.c[c].de}<br><small>${st.c[c].ro}</small>`});readStory()},1800)}}};
+$("st-again").onclick=storyNew;$("st-read").onclick=readStory;
+
+// Despre mine
+const ICH=[
+ ["Wie heißt du?","Cum te cheamă?",[["ich heiße","ich heisse","ich bin","mein name"]],"Ich heiße Anja.",null],
+ ["Wie alt bist du?","Câți ani ai?",[["ich bin"],["jahre","fünf","sechs","5","6"]],"Ich bin fünf Jahre alt.",null],
+ ["Wer ist das?","Cine este?",[["das ist"],["mama","mutter"]],"Das ist meine Mama.","woman"],
+ ["Wer ist das?","Cine este?",[["das ist"],["papa","vater"]],"Das ist mein Papa.","man"],
+ ["Was ist das?","Ce este?",[["das ist","hier ist"],["haus","zimmer"]],"Hier ist mein Haus.","house"],
+ ["Was hast du?","Ce ai?",[["ich habe"]],"Ich habe einen Ball.","ball"],
+ ["Welche Farbe magst du?","Ce culoare îți place?",[["ich mag","mir gefällt","lieblingsfarbe"]],"Ich mag Rosa.",null],
+ ["Welche Jahreszeit gefällt dir? Warum?","Ce anotimp îți place? De ce?",[["mir gefällt","ich mag"],["weil"]],"Mir gefällt der Sommer, weil es warm ist.","sun"]];
+let IQ=0;
+const ichUI=()=>{const q=ICH[IQ];$("i-title").textContent=(IQ+1)+" / "+ICH.length;$("i-q").innerHTML=`${q[0]}<br><small>${q[1]}</small>`;
+ $("i-pic").innerHTML=q[4]?svgOf(q[4],SP[q[4]].c):"";$("i-heard").textContent="";$("i-ok").textContent="";$("i-model").textContent=""};
+$("i-say").onclick=()=>sayDe(ICH[IQ][0]);
+$("i-hint").onclick=()=>{$("i-model").textContent=ICH[IQ][3];sayDe(ICH[IQ][3])};
+$("i-next").onclick=()=>{IQ=(IQ+1)%ICH.length;ichUI();sayDe(ICH[IQ][0])};
+const ichSay=text=>{const t=String(text).toLowerCase(),q=ICH[IQ],ro=S.lang==="ro";$("i-heard").textContent=T.heard+t;
+ if(q[2].every(g=>has(t,g))){star(2);boom($("i-pic"));$("i-ok").textContent=(ro?"Bravo! ":"Super! ")+"⭐⭐";sayDe("Super! Sehr gut gesagt!")}
+ else{$("i-ok").textContent=ro?"Încearcă așa: "+q[3]:"Versuch es so: "+q[3];sayDe("Versuch es so: "+q[3])}};
+
+// Unde este?
+const WREF=[["table","der Tisch","dem Tisch",.15],["chair","der Stuhl","dem Stuhl",.5]];
+const WOBJ=[["ball","der Ball"],["cat","die Katze"],["apple","der Apfel"]];
+const WPOS=["auf","unter","links neben","rechts neben","über"];
+let WQ=null;
+const woNew=()=>{const r=rnd(WREF),p=rnd(WPOS);let o=p==="über"?["bird","der Vogel"]:rnd(WOBJ);
+ const R0=M(r[0],50,90,{},r[0]==="table"?1.9:2.3),h=SP[r[0]].r*R0.s*100;let x=50,y=90;
+ if(p==="auf")y=90-h*(1-r[3]);if(p==="unter")y=90;if(p==="links neben")x=r[0]==="table"?14:28;if(p==="rechts neben")x=r[0]==="table"?86:72;if(p==="über")y=90-h-10;
+ const opts=shuffle([p,...shuffle(WPOS.filter(z=>z!==p)).slice(0,2)]);
+ WQ={r,p,o,opts};paint($("w-scene"),[R0,M(o[0],x,y,{},o[0]==="bird"?1.8:2.2)],ROOM);
+ const cap=s=>s[0].toUpperCase()+s.slice(1);
+ $("w-q").textContent="Wo ist "+o[1]+"?";
+ $("w-opts").innerHTML=opts.map((z,i)=>`<button class="btn wopt" data-p="${z}" style="background:${col(i+3)}">${z} ${r[2]}</button>`).join("");
+ $("w-ok").textContent="";WQ.cap=cap};
+$("w-say").onclick=()=>sayDe("Wo ist "+WQ.o[1]+"?");
+$("w-opts").onclick=e=>{const b=e.target.closest(".wopt");if(!b)return;const ans=WQ.cap(WQ.o[1])+" ist "+b.dataset.p+" "+WQ.r[2]+".";
+ if(b.dataset.p===WQ.p){star(1);boom(b);$("w-ok").textContent=rnd(T.praise)+" ⭐";sayDe("Richtig! "+ans);setTimeout(()=>{woNew();sayDe("Wo ist "+WQ.o[1]+"?")},2600)}
+ else{shake(b);$("w-ok").textContent=rnd(T.again);sayDe("Nein, schau noch einmal.")}};
+
+const examUI=()=>{hubUI();
+ if(view==="bild")bildUI();if(view==="story"){if(!SO.ord.length)storyNew();else storyUI()}if(view==="ich")ichUI();if(view==="wo"&&!WQ)woNew();
+ document.querySelectorAll(".back").forEach(b=>b.textContent=S.lang==="ro"?"◀ Pregătire școală":"◀ Schulvorbereitung")};
 
 setLang(S.lang);star(0);
 window.claude?.hot?.snapshot?.(()=>S);
