@@ -7,8 +7,8 @@ android {
         applicationId "ro.anja.alfabet"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10
-        versionName "1.5.0"
+        versionCode 11
+        versionName "1.5.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,6 +17,14 @@ android {
         }
     }
     signingConfigs {
+        // Cheie de test fixă (nu e secretă, ca cea din Android Studio): toate APK-urile de probă au aceeași semnătură,
+        // deci o versiune nouă se instalează peste cea veche fără dezinstalare. Nu se folosește pentru Google Play.
+        debug {
+            storeFile file("proba-debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
         release {
             // Cheia de semnare vine din variabile de mediu (secrete GitHub sau calculatorul dvs.), niciodată din depozit.
             if (System.getenv("ANJA_KEYSTORE")) {
@@ -28,6 +36,7 @@ android {
         }
     }
     buildTypes {
+        debug { signingConfig signingConfigs.debug }
         release {
             if (System.getenv("ANJA_KEYSTORE")) { signingConfig signingConfigs.release }
             minifyEnabled false
