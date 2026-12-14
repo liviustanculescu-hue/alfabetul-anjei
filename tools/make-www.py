@@ -12,10 +12,14 @@ faces = "".join(
     for w in (500, 600, 700) for sub in ("latin-ext", "latin"))
 s = re.sub(r'<link href="https://fonts.googleapis.com[^>]*>', "<style>\n" + faces + "</style>", s)
 assert "fonts.googleapis" not in s
+# Capacitor core: fără el, pluginurile native (voce, microfon) nu sunt accesibile din pagină.
+i = s.rindex("<script>")
+s = s[:i] + '<script src="capacitor.js"></script>\n' + s[i:]
 out = root / "www"; (out / "fonts").mkdir(parents=True, exist_ok=True)
 (out / "index.html").write_text(s, encoding="utf-8")
 fdir = root / "node_modules/@fontsource/fredoka/files"
 for w in (500, 600, 700):
     for sub in ("latin-ext", "latin"):
         n = f"fredoka-{sub}-{w}-normal.woff2"; shutil.copy(fdir / n, out / "fonts" / n)
+shutil.copy(root / "node_modules/@capacitor/core/dist/capacitor.js", out / "capacitor.js")
 print("www gata:", out)

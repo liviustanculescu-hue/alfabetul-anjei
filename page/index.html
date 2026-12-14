@@ -236,6 +236,7 @@ const tile=(c,cls="tile")=>`<button class="${cls}" data-c="${c}" style="backgrou
 // în aplicația Android (Capacitor) folosim vocea și microfonul telefonului
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const plug=n=>(CAP&&CAP.Plugins&&CAP.Plugins[n])||(CAP&&CAP.registerPlugin?CAP.registerPlugin(n):null);
+if(NATIVE&&!(CAP.registerPlugin||(CAP.Plugins||{}).SpeechRecognition))console.error("Capacitor core lipsește: pluginurile native nu pot fi folosite");
 // voce
 let voice=null;
 const pick=()=>{try{const v=speechSynthesis.getVoices(),p=T.code.slice(0,2);voice=v.find(x=>x.lang.replace("_","-")===T.code)||v.find(x=>x.lang.toLowerCase().startsWith(p))||null;$("novoice").textContent=T.novoice;$("novoice").classList.toggle("on",v.length>0&&!voice)}catch(e){}};
@@ -322,7 +323,7 @@ const micClick=out=>()=>{
  if(listening){D.stop().catch(()=>{});return}
  try{speechSynthesis.cancel()}catch(e){}
  $(out).textContent=T.listen;
- D.start().catch(err=>{const c=err&&(err.code||err.message||err);if(String(c).includes("not_granted"))noMic();else $(out).textContent=NATIVE?T.huh:T.fail});
+ D.start().catch(err=>{const c=err&&(err.code||err.message||err);if(String(c).includes("not_granted"))noMic();else $(out).textContent=NATIVE?(/match|no result|didn.t understand/i.test(String(c))?T.huh:T.fail+" ("+String(c).slice(0,80)+")"):T.fail});
 };
 $("s-mic").onclick=micClick("s-heard");$("d-mic").onclick=micClick("d-heard");
 const nativeDictation=()=>{const SR=plug("SpeechRecognition");if(!SR)return null;const cb={};const st=x=>cb.st&&cb.st({state:x});
